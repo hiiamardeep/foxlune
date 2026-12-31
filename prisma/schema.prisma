@@ -1,0 +1,91 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Enquiry model - leads from website
+model Enquiry {
+  id          String   @id @default(uuid())
+  name        String
+  email       String
+  phone       String?  @db.String(20)
+  businessName String?  @db.String(191)
+  serviceRequested String?  @db.String(100)
+  budget      String?  @db.String(50)
+  message     String?
+  status      String   @default("New")
+  source      String   @default("website")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Index for efficient status queries
+  index [status, createdAt]
+}
+
+// Service model - agency services
+model Service {
+  id          String   @id @default(uuid())
+  title       String
+  slug        String   @unique
+  category    String   // digital-marketing, web-development, it-solutions
+  description String?
+  benefits     String?  // JSON stored as text
+  deliverables String?  // JSON stored as text
+  suitableCustomer String?
+  ctaText     String
+  ctaLink     String
+  icon        String
+  color       String
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+// Pricing Package model
+model PricingPackage {
+  id          String   @id @default(uuid())
+  name        String
+  category    String   // digital-marketing, website
+  price       Int
+  billingCycle String   // monthly, one-time
+  features    String[] // JSON stored as array
+  isPopular   Boolean  @default(false)
+  isActive    Boolean  @default(true)
+  ctaText     String
+  ctaLink     String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+// Portfolio Project model
+model PortfolioProject {
+  id          String   @id @default(uuid())
+  title       String
+  slug        String   @unique
+  category    String
+  description String?
+  technology  String
+  outcome     String?  // Verified outcomes (optional)
+  imageUrl    String?  // Optional image URL
+  clientName  String?  // Optional client name
+  clientIndustry String? // Optional client industry
+  status      String   @default("demonstration") // demonstration or completed
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+// User model - admin authentication
+model User {
+  id           String   @id @default(uuid())
+  name         String
+  email        String   @unique
+  password     String   // Hashed password
+  role         String   @default("admin")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}

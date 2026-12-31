@@ -1,0 +1,29 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Custom variables */
+:root {
+  --color-midnight-navy: #101827;
+  --color-fox-orange: #F97316;
+  --color-warm-white: #FAFAF9;
+  --color-slate-grey: #64748B;
+  --color-soft-background: #F1F5F9;
+  --color-success: #16A34A;
+  --color-error: #DC2626;
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--color-soft-background);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-slate-grey);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
