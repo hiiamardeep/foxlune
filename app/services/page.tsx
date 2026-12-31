@@ -1,12 +1,15 @@
+import { Structured } from "../ui/structured";
+import { pageMetadata } from "../lib/seo";
 import { services } from "../lib/studio";
 import { Intro, Label, ServiceCards, Callout, FAQ, TextLink } from "../ui/shared";
 import { OfferingList } from "./offerings";
 
-export const metadata = { title: "Services" };
+export const metadata = pageMetadata("/services");
 
 export default function ServicesPage() {
   return (
     <main className="studio">
+      <Structured path={"/services"} />
       <Intro
         label="What we do"
         title={
@@ -14,7 +17,7 @@ export default function ServicesPage() {
             Our <em>services.</em>
           </>
         }
-        body="Find new customers, give them a better website and make follow-up easier for your team. Start with one service or combine them in a single brief."
+        body="Our digital marketing agency in Kozhikode helps you reach local customers, build a website and follow up on enquiries. Start with one service or combine them in a single brief."
       />
       <div className="wrap below">
         <ServiceCards />

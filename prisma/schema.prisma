@@ -128,3 +128,13 @@ model User {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
+
+// One row per public page per calendar day in India.
+model DailyTraffic {
+  day         DateTime @db.Date
+  path        String
+  views       Int      @default(0)
+  quoteClicks Int      @default(0)
+
+  @@id([day, path])
+}

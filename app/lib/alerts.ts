@@ -1,3 +1,4 @@
+import { absolute } from "./origin";
 import { after } from "next/server";
 import { database } from "./db";
 
@@ -31,7 +32,7 @@ async function deliver() {
     });
     if (!claimed.count) continue;
     // No customer data, notes or request-derived URLs leave the CRM.
-    const dashboard = (process.env.RENDER_EXTERNAL_URL || "https://foxlune.onrender.com") + "/dashboard";
+    const dashboard = absolute("/dashboard");
     const response = await fetch("https://api.resend.com/emails", {
       method: "POST",
       signal: AbortSignal.timeout(8000),

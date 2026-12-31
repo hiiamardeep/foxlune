@@ -1,3 +1,4 @@
+import { Traffic } from "./traffic";
 import {
   BriefcaseBusiness,
   IndianRupee,
@@ -122,6 +123,7 @@ export function Reports({ leads, now }: { leads: Lead[]; now: number }) {
         All time. Conversion is the share of leads marked Won. Revenue and pipeline totals use the deal values
         you enter. They exclude unvalued deals and don’t track payments.
       </p>
+      <Traffic leads={leads} now={now} />
     </>
   );
 }

@@ -1,0 +1,139 @@
+import type { Metadata } from "next";
+import { articles, type Article } from "./articles";
+import { services, work } from "./studio";
+import { absolute } from "./origin";
+
+type PageInfo = {
+  path: string;
+  title: string;
+  description: string;
+  name: string;
+  kind?: "Service" | "CreativeWork" | "BlogPosting";
+  article?: Article;
+};
+
+// This list is also the sitemap and the allowlist for aggregate traffic counts.
+export const pages: PageInfo[] = [
+  {
+    path: "/",
+    name: "Home",
+    title: "Digital Marketing Agency in Kozhikode, Kerala",
+    description:
+      "Grow your business with Foxlune in Kozhikode. Explore local SEO, social media marketing, web development and IT solutions for small teams.",
+  },
+  {
+    path: "/services",
+    name: "Services",
+    title: "Digital Marketing, Web Development & IT Services",
+    description:
+      "Explore Foxlune’s services for Kerala businesses. Compare what’s included, timelines and starting prices for marketing, websites and IT projects.",
+  },
+  {
+    path: "/about",
+    name: "About",
+    title: "About Our Digital Agency in Kozhikode",
+    description:
+      "Meet Foxlune, a Kozhikode studio helping small businesses and startups with marketing, websites and IT. See how we plan and deliver projects.",
+  },
+  {
+    path: "/contact",
+    name: "Contact",
+    title: "Contact Foxlune in Kozhikode for a Free Quote",
+    description:
+      "Tell our Kerala team about your website, marketing or IT project. Share your goals and budget to request a free quote from Foxlune.",
+  },
+  {
+    path: "/pricing",
+    name: "Pricing",
+    title: "Website & Digital Marketing Pricing in Kerala",
+    description:
+      "Compare marketing packages, website costs and estimated delivery times in rupees. Find a starting price or ask Foxlune for a custom estimate.",
+  },
+  {
+    path: "/industries",
+    name: "Industries",
+    title: "Industries We Serve in Kerala",
+    description:
+      "See how Foxlune adapts website design, local marketing and business software to the way customers find and use your services.",
+  },
+  {
+    path: "/portfolio",
+    name: "Portfolio",
+    title: "Digital Marketing & Website Design Portfolio",
+    description:
+      "Browse Foxlune’s concept projects. Explore sample websites, campaigns and business tools, from the initial brief to how we would measure results.",
+  },
+  {
+    path: "/blog",
+    name: "Blog",
+    title: "Small Business Marketing & Website Guides for Kerala",
+    description:
+      "Read practical guides from Foxlune on reaching customers in Kozhikode, planning your website budget and following up on new enquiries.",
+  },
+  ...services.flatMap((service) => {
+    const path = "/services/" + service.slug;
+    return [
+      {
+        path,
+        name: service.name,
+        title: service.name + (service.slug === "digital-marketing" ? " Agency" : "") + " in Kozhikode",
+        description: service.intro + " See what’s included and how to get started.",
+        kind: "Service" as const,
+      },
+      ...service.offerings.map((item) => ({
+        path: path + "/" + item.slug,
+        name: item.name,
+        title: item.name + " in Kozhikode",
+        description: item.benefit + " Explore our " + item.name + " service, scope and delivery timeline.",
+        kind: "Service" as const,
+      })),
+    ];
+  }),
+  ...work.map((project) => ({
+    path: "/portfolio/" + project.slug,
+    name: project.name,
+    title: project.name + " — " + project.type + " concept",
+    description: project.task + " See Foxlune’s approach in this " + project.type.toLowerCase() + " concept.",
+    kind: "CreativeWork" as const,
+  })),
+  ...articles.map((article) => ({
+    path: "/blog/" + article.slug,
+    name: article.title,
+    title: article.title,
+    description: article.description,
+    kind: "BlogPosting" as const,
+    article,
+  })),
+];
+export function pageFor(path: string) {
+  const page = pages.find((p) => p.path === path);
+  if (!page) throw new Error("Unregistered public page " + path);
+  return page;
+}
+export const cardName = (path: string) => (path.slice(1).replaceAll("/", "--") || "home") + ".png";
+export const cardURL = (path: string) => absolute("/share/" + cardName(path));
+
+export function pageMetadata(path: string): Metadata {
+  const page = pageFor(path);
+  const { description, article } = page;
+  const title = page.title + " | Foxlune";
+  const url = absolute(path);
+  const image = { url: cardURL(path), alt: title, width: 1200, height: 630 };
+  return {
+    title: { absolute: title },
+    description,
+    alternates: { canonical: url },
+    openGraph: {
+      title,
+      description,
+      url,
+      siteName: "Foxlune",
+      locale: "en_IN",
+      images: [image],
+      ...(article
+        ? { type: "article", publishedTime: article.published, section: article.topic }
+        : { type: "website" }),
+    },
+    twitter: { card: "summary_large_image", title, description, images: [image] },
+  };
+}

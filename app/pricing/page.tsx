@@ -1,13 +1,16 @@
+import { Structured } from "../ui/structured";
+import { pageMetadata } from "../lib/seo";
 import Link from "next/link";
 import { ArrowUpRight, Check } from "lucide-react";
 import { marketingPlans, websites, quote } from "../lib/studio";
 import { Button, Label, Intro, FAQ, TextLink } from "../ui/shared";
 
-export const metadata = { title: "Pricing" };
+export const metadata = pageMetadata("/pricing");
 
 export default function PricingPage() {
   return (
     <main className="studio">
+      <Structured path={"/pricing"} />
       <Intro
         label="Pricing"
         title={

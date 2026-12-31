@@ -1,9 +1,11 @@
+import { Structured } from "../ui/structured";
+import { pageMetadata } from "../lib/seo";
 import { Clock3, MapPin, FileText } from "lucide-react";
 import { marketingPlans, services, websites, work } from "../lib/studio";
 import { Label } from "../ui/shared";
 import QuoteForm from "./quote-form";
 
-export const metadata = { title: "Get a free quote" };
+export const metadata = pageMetadata("/contact");
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
@@ -26,6 +28,7 @@ export default async function ContactPage({ searchParams }: Props) {
   const interest = service?.options.find((o) => o === query.interest);
   return (
     <main className="studio">
+      <Structured path={"/contact"} />
       <section className="wrap section contact">
         <div>
           <Label>Get a free quote</Label>

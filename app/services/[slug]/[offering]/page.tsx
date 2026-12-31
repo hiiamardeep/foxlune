@@ -1,3 +1,5 @@
+import { Structured } from "../../../ui/structured";
+import { pageMetadata } from "../../../lib/seo";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { Check } from "lucide-react";
@@ -18,8 +20,8 @@ async function offeringFor({ params }: Props) {
 }
 
 export async function generateMetadata(props: Props) {
-  const { item } = await offeringFor(props);
-  return { title: item.name, description: item.benefit };
+  const { service, item } = await offeringFor(props);
+  return pageMetadata("/services/" + service.slug + "/" + item.slug);
 }
 
 export default async function OfferingPage(props: Props) {
@@ -37,6 +39,7 @@ export default async function OfferingPage(props: Props) {
   const project = work.find((p) => p.slug === item.project) ?? notFound();
   return (
     <main className="studio">
+      <Structured path={"/services/" + service.slug + "/" + item.slug} />
       <Intro
         art={service.art}
         label={<Link href={"/services/" + service.slug}>← {service.name}</Link>}

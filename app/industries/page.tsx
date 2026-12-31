@@ -1,9 +1,12 @@
+import { Structured } from "../ui/structured";
+import { pageMetadata } from "../lib/seo";
 import { industries } from "../lib/studio";
 import { Label, Intro, Callout, TextLink } from "../ui/shared";
-export const metadata = { title: "Industries" };
+export const metadata = pageMetadata("/industries");
 export default function IndustriesPage() {
   return (
     <main className="studio">
+      <Structured path={"/industries"} />
       <Intro
         label="Industries"
         title={

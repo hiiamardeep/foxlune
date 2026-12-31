@@ -1,11 +1,14 @@
+import { Structured } from "../ui/structured";
+import { pageMetadata } from "../lib/seo";
 import { Callout, Intro } from "../ui/shared";
 import Gallery from "./gallery";
 
-export const metadata = { title: "Portfolio" };
+export const metadata = pageMetadata("/portfolio");
 
 export default function PortfolioPage() {
   return (
     <main className="studio">
+      <Structured path={"/portfolio"} />
       <Intro
         label="Portfolio"
         title={

@@ -1,8 +1,11 @@
+import { Structured } from "../ui/structured";
+import { pageMetadata } from "../lib/seo";
 import { Button, Label, Process, Callout, TextLink } from "../ui/shared";
-export const metadata = { title: "About the studio" };
+export const metadata = pageMetadata("/about");
 export default function AboutPage() {
   return (
     <main className="studio">
+      <Structured path={"/about"} />
       <section className="hero about">
         <div className="hero-scene" aria-hidden />
         <div className="wrap hero-body">

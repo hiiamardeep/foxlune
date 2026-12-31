@@ -45,3 +45,23 @@ The alert contains a link to the dashboard. Customer details stay in the workspa
 Copy `.env.example` to `.env` if the file does not exist. Supply a development database, a local admin password, and a separate session secret. Run `npm ci`, `npm run db:deploy`, and `npm run dev`. Use `npm run build` and `npm start` to check the production server locally.
 
 Run the CRM integration check against an isolated local preview with outgoing email disabled. It creates test data, so point the preview at a disposable database. Set `CRM_TEST_PORT` to the preview port and `CRM_TEST_PASSWORD` to its test password, then run `node --test scripts/check-crm.mjs`.
+
+## Marketing and search
+
+The public address defaults to Render's `RENDER_EXTERNAL_URL`, with [foxlune.onrender.com](https://foxlune.onrender.com) as the fallback. The same origin controls canonical links, social previews, structured data, the [sitemap](https://foxlune.onrender.com/sitemap.xml), [robots.txt](https://foxlune.onrender.com/robots.txt) and dashboard links in alerts. Rebuild the service after changing these settings so generated pages and dynamic routes agree.
+
+- To switch to an owned domain, add it to the web service under Settings → Custom Domains. Follow the [Render DNS and verification instructions](https://render.com/docs/custom-domains), preserving unrelated mail and verification records. Confirm the site works over HTTPS, then set `SITE_URL` to the preferred HTTPS origin without a path and deploy.
+- To verify a URL-prefix property in [Google Search Console](https://support.google.com/webmasters/answer/9008080?hl=en), set `GOOGLE_SITE_VERIFICATION` to the content value from the HTML tag. Deploy, complete verification and submit `/sitemap.xml` for that origin. Keep the verification value configured.
+- To enable optional Google Analytics, set `GA_MEASUREMENT_ID` to the web stream's `G-…` ID. Turn off enhanced measurement for history-based page views and form interactions to avoid duplicate tracking. See [Google's manual page view guide](https://developers.google.com/analytics/devguides/collection/ga4/views). After a visitor opts in, the site sends a manual `page_view` on public page changes, `quote_click` for contact links and `generate_lead` only after a successful website enquiry. These events use the public path without query parameters and omit form fields and enquiry references. Verify events with a consenting test browser in Realtime.
+
+### Website activity
+
+Open Reports in the dashboard for 7 or 30 days of activity, including today in India. Daily counts in Neon store a public path, date, views and quote clicks. They start at deployment and include repeat visits. Website enquiries come from the existing CRM and can predate tracking. The counts do not identify visitors or associate a particular view with an enquiry.
+
+The footer's Analytics choices control can disable counting. Google tags stay off until a measurement ID is configured and a visitor allows Google Analytics. The site skips tracking when Do Not Track or Global Privacy Control is active. Blockers, bot filtering, the per-instance limit of 600 writes per minute and network errors can affect totals.
+
+### Publishing and checks
+
+Add new guides to `app/lib/articles.ts` with an illustration in `public/images`. Service, portfolio and blog routes feed the public page list automatically. Add new standalone public pages to `app/lib/seo.ts` and include their metadata and structured data components. The build generates a separate 1200 × 630 preview for each registered page.
+
+Run `node scripts/check-seo.mjs https://foxlune.onrender.com` for read-only checks after deployment. For a local production build use `node scripts/check-seo.mjs http://127.0.0.1:36127` with the correct port and optionally pass the expected canonical HTTPS origin as a second argument. The local test checks all preview files. The isolated CRM test also exercises traffic writes and the private report.

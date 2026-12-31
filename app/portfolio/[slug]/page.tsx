@@ -1,3 +1,5 @@
+import { Structured } from "../../ui/structured";
+import { pageMetadata } from "../../lib/seo";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, Check } from "lucide-react";
@@ -16,7 +18,7 @@ async function projectFor({ params }: Props) {
 
 export async function generateMetadata(props: Props) {
   const project = await projectFor(props);
-  return { title: project.name + " — Concept project", description: project.task };
+  return pageMetadata("/portfolio/" + project.slug);
 }
 
 export default async function ProjectPage(props: Props) {
@@ -24,6 +26,7 @@ export default async function ProjectPage(props: Props) {
   const service = serviceBySlug(project.service)!;
   return (
     <main className="studio">
+      <Structured path={"/portfolio/" + project.slug} />
       <div className="wrap">
         <Link className="back" href="/portfolio">
           <ArrowLeft size={17} /> All work

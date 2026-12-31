@@ -1,3 +1,6 @@
+import { Analytics } from "./ui/analytics";
+import { pages } from "./lib/seo";
+import { origin } from "./lib/origin";
 import "./globals.css";
 import "@fontsource-variable/inter/index.css";
 import "@fontsource-variable/manrope/index.css";
@@ -10,14 +13,17 @@ import { Header } from "./ui/header";
 import { services } from "./lib/studio";
 
 export const metadata = {
+  metadataBase: new URL(origin),
+  verification: { google: process.env.GOOGLE_SITE_VERIFICATION?.trim() || undefined },
   title: { default: "Foxlune — Digital agency in Kozhikode, Kerala", template: "%s | Foxlune" },
   description:
     "Digital marketing, web development and IT solutions for small businesses and startups. Based in Kozhikode, Kerala, India.",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
+  const ga = process.env.GA_MEASUREMENT_ID?.trim();
   return (
-    <html lang="en">
+    <html lang="en-IN">
       <body className="font-inter text-midnightNavy">
         <a href="#content" className="skip">
           Skip to content
@@ -47,6 +53,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
                 <Link href="/about">About us</Link>
                 <Link href="/industries">Industries</Link>
                 <Link href="/portfolio">Our work</Link>
+                <Link href="/blog">Blog</Link>
               </div>
               <div>
                 <h3>Get started</h3>
@@ -58,7 +65,11 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             </div>
             <div className="foot-base">
               <span>© {new Date().getFullYear()} Foxlune</span>
-              <Link href="/login">Admin sign in</Link>
+              <Analytics
+                paths={pages.map((page) => page.path)}
+                measurement={ga && /^G-[A-Z0-9]+$/.test(ga) ? ga : undefined}
+              />
+              <a href="/login">Admin sign in</a>
             </div>
           </div>
         </footer>

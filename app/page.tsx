@@ -1,12 +1,18 @@
+import { Structured } from "./ui/structured";
+import { pageMetadata } from "./lib/seo";
+import { Guides } from "./blog/guides";
 import Link from "next/link";
 import { ArrowDown, ArrowRight } from "lucide-react";
 import { Button, Label, ServiceCards, Process, Callout, TextLink } from "./ui/shared";
 import { ProjectCard } from "./ui/project";
 import { work } from "./lib/studio";
 
+export const metadata = pageMetadata("/");
+
 export default function HomePage() {
   return (
     <main className="studio">
+      <Structured path={"/"} />
       <section className="hero">
         <div className="hero-scene" aria-hidden />
         <div className="wrap hero-body">
@@ -18,7 +24,8 @@ export default function HomePage() {
               by <em>design.</em>
             </h1>
             <p className="lead">
-              We build websites, run marketing campaigns and connect the tools that keep your business moving.
+              We build websites, run local marketing campaigns and connect the tools that keep Kerala
+              businesses moving.
             </p>
             <div className="actions">
               <Button>Start a project</Button>
@@ -65,6 +72,7 @@ export default function HomePage() {
       <div className="surface">
         <Process />
       </div>
+      <Guides />
       <Callout />
     </main>
   );

@@ -233,3 +233,19 @@ body:has(.workspace dialog[open]) {overflow:hidden}
   .stats p {padding-right:19px}
   .row-pair {grid-template-columns:minmax(0,1fr)}
 }
+
+.traffic-head,.traffic-counts,.traffic-axis {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.traffic-head {margin-top:12px}
+.desk .traffic-head select {width:auto;font-size:13px}
+.traffic-counts strong {display:block;font:800 clamp(20px,2vw,28px) var(--heading);letter-spacing:-.04em;margin-top:4px}
+.traffic-chart {display:flex;gap:1.5%;height:144px;margin:20px 0 8px;border-bottom:1px solid var(--edge)}
+.traffic-chart div {flex:1;display:flex;flex-direction:column-reverse;align-items:center;min-width:0;gap:4px}
+.traffic-chart i {width:100%;max-width:34px;border-radius:4px 4px 0 0}
+.traffic-chart div:hover i {filter:brightness(.88)}
+.traffic-chart div small {font-size:10px}
+.traffic-page {grid-template-columns:minmax(0,1fr) 42px 86px}
+.traffic-page + p {margin-top:14px}
+@media(max-width:530px) {
+ .traffic-counts small {font-size:11px}
+ .traffic-page {grid-template-columns:minmax(0,1fr) 38px 72px}
+}

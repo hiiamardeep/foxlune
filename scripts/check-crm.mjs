@@ -78,3 +78,29 @@ test("CRM capture, follow-ups, private notes, conversion and export", async () =
   assert.ok(csv.includes(won.reference) && csv.includes("Sample launch") && !csv.includes(note));
   await api("session", 204, "DELETE", undefined, cookie);
 });
+
+test("Private page reports accept only aggregate events for public pages", async () => {
+  const login = await api("session", 204, "POST", { password });
+  const cookie = login.headers.get("set-cookie")?.split(";")[0];
+  assert(cookie);
+  const path = "/blog/local-marketing-kozhikode";
+  const report = async () => {
+    const response = await api("traffic", 200, "GET", undefined, cookie);
+    assert(response.headers.get("cache-control").includes("no-store"));
+    const { today, rows } = await response.json();
+    return rows.find((r) => r.day === today && r.path === path) ?? { views: 0, quoteClicks: 0 };
+  };
+  await api("traffic", 401);
+  for (const route of ["/login", "/dashboard", "/api/enquiry", "/contact?name=example", "/missing"]) {
+    await api("traffic", 400, "POST", { event: "view", path: route });
+  }
+  await api("traffic", 400, "POST", { event: "view", path, email: "ignored@example.invalid" });
+  await api("traffic", 400, "POST", { event: "lead", path });
+  const before = await report();
+  await Promise.all(["view", "view", "quote"].map((event) => api("traffic", 204, "POST", { event, path })));
+  const after = await report();
+  assert.deepEqual(Object.keys(after).sort(), ["day", "path", "quoteClicks", "views"]);
+  assert.equal(after.views, before.views + 2);
+  assert.equal(after.quoteClicks, before.quoteClicks + 1);
+  await api("session", 204, "DELETE", undefined, cookie);
+});

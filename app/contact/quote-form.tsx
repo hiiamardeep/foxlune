@@ -52,6 +52,7 @@ export default function QuoteForm({ categories, initial, interest }: Props) {
       const data = await response.json();
       if (!data.reference) throw new Error();
       setReceipt(data.reference);
+      window.dispatchEvent(new Event("foxlune:enquiry"));
     } catch {
       setError("We couldn’t confirm your request. Your details are still here. Please try again.");
     } finally {
