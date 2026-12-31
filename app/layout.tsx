@@ -1,128 +1,64 @@
 import "./globals.css";
 import "@fontsource-variable/inter/index.css";
 import "@fontsource-variable/manrope/index.css";
-import { ReactNode } from "react";
+import "@fontsource/instrument-serif/latin-400-italic.css";
+import type { ReactNode } from "react";
 import Link from "next/link";
+import { ArrowUpRight, MapPin } from "lucide-react";
+import { Brand } from "./ui/brand";
+import { Header } from "./ui/header";
+import { services } from "./lib/studio";
 
 export const metadata = {
-  title: "Foxlune - Digital Growth & Technology Agency",
-  description: "Affordable digital marketing and IT services agency based in Kozhikode, Kerala, India. Helping small businesses and startups grow online.",
+  title: { default: "Foxlune — Digital agency in Kozhikode, Kerala", template: "%s | Foxlune" },
+  description:
+    "Digital marketing, web development and IT solutions for small businesses and startups. Based in Kozhikode, Kerala, India.",
 };
 
-export default function RootLayout({
-  children,
-}: {
-  children: ReactNode;
-}) {
+export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
       <body className="font-inter text-midnightNavy">
-        <nav className="fixed top-0 left-0 right-0 z-50 bg-midnightNavy/90 backdrop-blur-sm border-b border-slateGrey/20">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between">
-            <Link
-              className="font-manrope font-bold text-2xl text-warmWhite hover:text-foxOrange transition-colors"
-              href="/"
-            >
-              Foxlune
-            </Link>
-            <div className="flex items-center gap-3 sm:gap-8 text-sm sm:text-base">
-              <Link
-                href="/services"
-                className="font-medium text-slate-200 hover:text-foxOrange transition-colors"
-              >
-                Services
-              </Link>
-              <Link
-                href="/pricing"
-                className="font-medium text-slate-200 hover:text-foxOrange transition-colors"
-              >
-                Pricing
-              </Link>
-              <Link
-                href="/contact"
-                className="font-medium text-slate-200 hover:text-foxOrange transition-colors"
-              >
-                Contact
-              </Link>
-            </div>
-          </div>
-        </nav>
-
-        <div className="pt-20 min-h-screen">
-          {children}
-        </div>
-
-        <footer className="bg-midnightNavy text-warmWhite py-12">
-          <div className="max-w-7xl mx-auto px-6">
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-12 mb-12">
-              <div className="md:col-span-1">
-                <h4 className="font-manrope font-bold text-xl mb-4">Foxlune</h4>
-                <p className="text-slate-300 text-sm leading-relaxed">
-                  Digital Thinking. Business Growing. Premium digital marketing and IT solutions for
-                  small businesses and startups in Kozhikode, Kerala and beyond.
-                </p>
+        <a href="#content" className="skip">
+          Skip to content
+        </a>
+        <Header categories={services.map(({ name, slug }) => ({ name, slug }))} />
+        <div id="content">{children}</div>
+        <footer className="site-foot">
+          <div className="wrap">
+            <div className="foot-nav">
+              <div>
+                <Brand />
+                <p>Digital marketing, web development and IT solutions for growing businesses.</p>
+                <span className="location">
+                  <MapPin size={16} /> Kozhikode, Kerala, India
+                </span>
               </div>
               <div>
-                <h5 className="font-manrope font-semibold text-sm mb-4">Services</h5>
-                <ul className="space-y-2 text-sm">
-                  <li>
-                    <Link
-                      href="/services"
-                      className="hover:text-foxOrange transition-colors"
-                    >
-                      Digital Marketing
-                    </Link>
-                  </li>
-                  <li>
-                    <Link
-                      href="/services"
-                      className="hover:text-foxOrange transition-colors"
-                    >
-                      Web Development
-                    </Link>
-                  </li>
-                  <li>
-                    <Link
-                      href="/services"
-                      className="hover:text-foxOrange transition-colors"
-                    >
-                      IT Solutions
-                    </Link>
-                  </li>
-                </ul>
+                <h3>Services</h3>
+                {services.map((s) => (
+                  <Link href={"/services/" + s.slug} key={s.slug}>
+                    {s.name}
+                  </Link>
+                ))}
               </div>
               <div>
-                <h5 className="font-manrope font-semibold text-sm mb-4">Company</h5>
-                <ul className="space-y-2 text-sm">
-                  <li>
-                    <Link href="/about" className="hover:text-foxOrange transition-colors">
-                      About
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="/industries" className="hover:text-foxOrange transition-colors">
-                      Industries
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="/portfolio" className="hover:text-foxOrange transition-colors">
-                      Portfolio
-                    </Link>
-                  </li>
-                </ul>
+                <h3>Studio</h3>
+                <Link href="/about">About us</Link>
+                <Link href="/industries">Industries</Link>
+                <Link href="/portfolio">Our work</Link>
               </div>
               <div>
-                <h5 className="font-manrope font-semibold text-sm mb-4">Contact</h5>
-                <ul className="space-y-2 text-sm">
-                  <li>Kozhikode, Kerala, India</li>
-                  <li><Link href="/contact" className="hover:text-foxOrange">Contact us</Link></li>
-                </ul>
+                <h3>Get started</h3>
+                <Link href="/pricing">Pricing</Link>
+                <Link href="/contact">
+                  Get a free quote <ArrowUpRight size={15} />
+                </Link>
               </div>
             </div>
-            <div className="border-t border-slateGrey/20 pt-8 flex flex-col md:flex-row justify-between align-center gap-4">
-              <p className="text-sm">
-                © Foxlune Digital Growth & Technology Agency. All rights reserved.
-              </p>
+            <div className="foot-base">
+              <span>© {new Date().getFullYear()} Foxlune</span>
+              <Link href="/login">Admin sign in</Link>
             </div>
           </div>
         </footer>

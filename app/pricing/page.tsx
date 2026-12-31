@@ -1,167 +1,110 @@
-import PricingPackage from "../pricing-package";
 import Link from "next/link";
+import { ArrowUpRight, Check } from "lucide-react";
+import { marketingPlans, websites, quote } from "../lib/studio";
+import { Button, Label, Intro, FAQ, TextLink } from "../ui/shared";
+
+export const metadata = { title: "Pricing" };
 
 export default function PricingPage() {
   return (
-    <main className="pt-24 pb-12">
-      <div className="max-w-7xl mx-auto px-6">
-        {/* Header */}
-        <div className="text-center mb-16">
-          <span className="inline-block px-4 py-2 bg-foxOrange/10 text-foxOrange text-sm font-manrope font-medium rounded-full mb-6">
-            Pricing Packages
-          </span>
-          <h2 className="font-manrope font-bold text-4xl text-midnightNavy">
-            Affordable Plans for Every Stage
+    <main className="studio">
+      <Intro
+        label="Pricing"
+        title={
+          <>
+            Plan your <em>budget.</em>
+          </>
+        }
+        body="Compare monthly marketing plans and one-time website builds. We’ll confirm the scope, costs and schedule in writing before you commit."
+      >
+        <div className="filters jump">
+          <a href="#digital-marketing">Marketing plans</a>
+          <a href="#web-development">Websites</a>
+          <a href="#it-solutions">IT solutions</a>
+        </div>
+      </Intro>
+      <section className="surface" id="digital-marketing">
+        <div className="wrap section">
+          <Label>Monthly plans</Label>
+          <h2>
+            Digital <em>marketing.</em>
           </h2>
-        </div>
-
-        {/* Digital Marketing Packages */}
-        <div className="mb-20">
-          <h3 className="font-manrope font-semibold text-2xl text-midnightNavy mb-10">
-            Digital Marketing Plans
-          </h3>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            <PricingPackage
-              name="Digital Starter"
-              price="5,999"
-              cycle="monthly"
-              features={[
-                "8 social media creatives",
-                "Captions and content planning",
-                "Social media scheduling",
-                "Google Business Profile optimisation",
-                "Monthly performance report",
-              ]}
-              ctaText="Get Quotation"
-              ctaHref="/contact"
-            />
-            <PricingPackage
-              name="Business Growth"
-              price="9,999"
-              cycle="monthly"
-              isPopular
-              features={[
-                "12 social media creatives",
-                "4 short-form video edits",
-                "Social media management",
-                "Local SEO optimisation",
-                "Google Business Profile management",
-                "One campaign setup",
-                "Monthly performance report",
-              ]}
-              ctaText="Get Quotation"
-              ctaHref="/contact"
-            />
-            <PricingPackage
-              name="Growth Plus"
-              price="17,999"
-              cycle="monthly"
-              features={[
-                "16 social media creatives",
-                "6 short-form video edits",
-                "Advanced social media management",
-                "SEO activities",
-                "Meta Ads management",
-                "Landing page monitoring",
-                "Lead tracking",
-                "Monthly strategy report",
-              ]}
-              ctaText="Get Quotation"
-              ctaHref="/contact"
-            />
+          <div className="cards plans">
+            {marketingPlans.map((p, i) => (
+              <article className={"plan rise" + (i === 1 ? " popular" : "")} key={p.name}>
+                <h3>{p.name}</h3>
+                <div className="cost">
+                  ₹{p.price}
+                  <small> / month</small>
+                </div>
+                <ul className="checks">
+                  {p.features.map((line) => (
+                    <li key={line}>
+                      <Check />
+                      {line}
+                    </li>
+                  ))}
+                </ul>
+                <Button outline={i !== 1} href={quote("digital-marketing", p.name)}>
+                  Choose plan
+                </Button>
+              </article>
+            ))}
           </div>
-          <div className="mt-8 pt-8 border-t border-slateGrey/20">
-            <p className="text-sm text-slateGrey mb-4">
-              Advertising spend is separate. Domain and hosting are billed separately where applicable.
-            </p>
-            <p className="text-xs text-slateGrey">
-              Custom requirements receive individual quotations. Final prices depend on scope and deliverables.
-            </p>
-          </div>
+          <p className="fine">Advertising spend is billed separately.</p>
         </div>
-
-        {/* Website Development Pricing */}
-        <div>
-          <h3 className="font-manrope font-semibold text-2xl text-midnightNavy mb-10">
-            Website Development - One-Time Pricing
-          </h3>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-            <PricingPackage
-              name="Landing Page"
-              price="9,999"
-              cycle="one-time"
-              isWebsite
-              features={[
-                "Landing page: Starting ₹9,999",
-              ]}
-              ctaText="Request Custom Quote"
-              ctaHref="/contact"
-            />
-            <PricingPackage
-              name="Business Website"
-              price="19,999"
-              cycle="one-time"
-              isWebsite
-              features={[
-                "Business website: Starting ₹19,999",
-              ]}
-              ctaText="Request Custom Quote"
-              ctaHref="/contact"
-            />
-            <PricingPackage
-              name="Professional Website"
-              price="34,999"
-              cycle="one-time"
-              isWebsite
-              features={[
-                "Professional website: Starting ₹34,999",
-              ]}
-              ctaText="Request Custom Quote"
-              ctaHref="/contact"
-            />
-            <PricingPackage
-              name="E-Commerce Website"
-              price="39,999"
-              cycle="one-time"
-              isWebsite
-              features={[
-                "E-commerce website: Starting ₹39,999",
-              ]}
-              ctaText="Request Custom Quote"
-              ctaHref="/contact"
-            />
-          </div>
-          <p className="mt-6 text-sm text-slateGrey">
-            Advertising spend and domain/hosting are billed separately. Custom requirements receive
-            individual quotations. Final prices depend on scope and deliverables.
-          </p>
-        </div>
-
-        {/* CTA Section */}
-        <div className="mt-20 pt-20 border-t border-slateGrey/20 text-center">
-          <h3 className="font-manrope font-bold text-3xl text-midnightNavy mb-6">
-            Ready to Invest in Growth?
-          </h3>
-          <p className="font-inter text-lg text-slateGrey mb-8 max-w-2xl mx-auto">
-            Choose a package that fits your budget or request a custom quotation for your specific
-            business needs. Our team is ready to help you build a stronger digital presence.
-          </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link
-              href="/contact"
-              className="font-manrope font-medium text-warmWhite bg-foxOrange px-6 py-3 rounded-full hover:bg-orange-600 transition-colors"
-            >
-              Get Free Consultation
+      </section>
+      <section className="wrap section" id="web-development">
+        <Label>One-time projects</Label>
+        <h2>
+          Web <em>development.</em>
+        </h2>
+        <div className="price-list">
+          {websites.map((p) => (
+            <Link href={quote("web-development", p.name + " package")} key={p.name}>
+              <h3>{p.name}</h3>
+              <span>{p.timing}</span>
+              <strong>From ₹{p.price}</strong>
+              <ArrowUpRight />
             </Link>
-            <Link
-              href="/services"
-              className="font-manrope font-medium text-foxOrange bg-warmWhite px-6 py-3 rounded-full border border-foxOrange/20 hover:border-foxOrange transition-colors"
-            >
-              Explore Services
-            </Link>
+          ))}
+        </div>
+        <p className="fine">Timelines are estimates. Domain registration and hosting are separate.</p>
+        <TextLink href="/services/web-development">Explore website services</TextLink>
+      </section>
+      <section className="surface" id="it-solutions">
+        <div className="wrap section split">
+          <div>
+            <Label>Custom pricing</Label>
+            <h2>
+              IT <em>solutions.</em>
+            </h2>
+          </div>
+          <div>
+            <p className="lead">
+              Tell us which tools you use and what you want to automate. We’ll quote for the integration,
+              testing and handover.
+            </p>
+            <Button href={quote("it-solutions")} />
           </div>
         </div>
-      </div>
+      </section>
+      <FAQ
+        items={[
+          [
+            "Can I request a smaller project?",
+            "Yes. Select a service and describe the task. We can quote separately for a specific issue, such as a slow website or an outdated Google listing.",
+          ],
+          [
+            "How do I choose a marketing plan?",
+            "Digital Starter covers regular posting. Business Growth adds video and local search. Growth Plus adds paid campaign management and lead tracking.",
+          ],
+          [
+            "Do I need to know my budget?",
+            "No. Select “Not sure yet” and explain what you need. We can suggest a starting point.",
+          ],
+        ]}
+      />
     </main>
   );
 }
