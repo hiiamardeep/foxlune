@@ -21,12 +21,16 @@ export default function LoginPage() {
       });
       if (result.ok) {
         window.location.replace("/dashboard");
-      } else {
+      } else if (result.status === 401) {
         setError("Invalid password");
-        setIsLoading(false);
+      } else if (result.status === 429) {
+        setError("Too many attempts. Wait a minute and try again.");
+      } else {
+        setError("Sign-in is temporarily unavailable. Please try again later.");
       }
-    } catch (err) {
-      setError("An error occurred. Please try again.");
+    } catch {
+      setError("Could not reach the server. Check your connection and try again.");
+    } finally {
       setIsLoading(false);
     }
   };
@@ -40,19 +44,23 @@ export default function LoginPage() {
         </div>
 
         {error && (
-          <div className="bg-error/10 border border-error/20 rounded-md p-4 mb-6 text-error text-sm">
+          <div role="alert" className="bg-error/10 border border-error/20 rounded-md p-4 mb-6 text-error text-sm">
             {error}
           </div>
         )}
 
         <form onSubmit={handleLogin} className="space-y-6">
           <div>
-            <label className="font-manrope font-medium text-sm text-slateGrey mb-2">Password</label>
+            <label htmlFor="password" className="font-manrope font-medium text-sm text-slateGrey mb-2">Password</label>
             <input
+              id="password"
               type="password"
               autoComplete="current-password"
               value={password}
-              onChange={(e) => setPassword(e.target.value)}
+              onChange={(e) => {
+                setError(null);
+                setPassword(e.target.value);
+              }}
               required
               className="w-full px-4 py-3 rounded-lg border border-slateGrey/20 placeholder-slateGrey/40 focus:outline-none focus:border-foxOrange transition-colors"
               placeholder="•••••••••••"
