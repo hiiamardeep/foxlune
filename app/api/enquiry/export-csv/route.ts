@@ -24,6 +24,13 @@ export async function GET() {
       "Status",
       "Source",
       "Created At",
+      "Reference",
+      "Next Follow-up (UTC)",
+      "Deal Value (INR)",
+      "Won At (UTC)",
+      "Project",
+      "Project Stage",
+      "Target Date",
     ];
 
     // Generate CSV manually
@@ -40,6 +47,13 @@ export async function GET() {
       enquiry.status,
       enquiry.source,
       enquiry.createdAt.toISOString(),
+      enquiry.reference,
+      enquiry.followUpAt?.toISOString() || "",
+      enquiry.dealValue?.toString() || "",
+      enquiry.wonAt?.toISOString() || "",
+      enquiry.projectName || "",
+      enquiry.projectStage || "",
+      enquiry.targetDate?.toISOString().slice(0, 10) || "",
     ]);
 
     const quote = (cell: string) => {
@@ -58,9 +72,6 @@ export async function GET() {
       },
     });
   } catch {
-    return NextResponse.json(
-      { error: "Failed to export enquiries" },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: "Failed to export enquiries" }, { status: 500 });
   }
 }

@@ -1,6 +1,7 @@
-import { createHash, createHmac, timingSafeEqual } from "node:crypto";
+import { createHash, createHmac, randomBytes, scrypt, timingSafeEqual } from "node:crypto";
 import { getIronSession } from "iron-session";
 import { cookies } from "next/headers";
+import { database } from "./db";
 
 function adminConfig() {
   const password = process.env.ADMIN_PASSWORD;
@@ -14,13 +15,11 @@ export function adminConfigured() {
 }
 
 export async function adminSession() {
-  // Always read request cookies, even when secrets are only supplied at runtime.
   const store = await cookies();
   const config = adminConfig();
   if (!config) return null;
-  // Bind cookies to both credentials so changing either one ends old sessions.
   const key = createHmac("sha256", config.secret).update(config.password).digest("hex");
-  return getIronSession<{ admin?: boolean }>(store, {
+  return getIronSession<{ admin?: boolean; version?: string }>(store, {
     cookieName: "foxlune_session",
     password: key,
     ttl: 8 * 60 * 60,
@@ -33,15 +32,37 @@ export async function adminSession() {
   });
 }
 
-export function validPassword(input: unknown) {
+export function credential() {
+  return database().adminCredential.findUnique({ where: { id: "primary" } });
+}
+
+function derive(password: string, salt: string) {
+  return new Promise<Buffer>((resolve, reject) => {
+    scrypt(password, salt, 64, { N: 32768, r: 8, p: 3, maxmem: 64 * 1024 * 1024 }, (err, hash) =>
+      err ? reject(err) : resolve(hash),
+    );
+  });
+}
+
+export async function passwordHash(password: string) {
+  const salt = randomBytes(16).toString("hex");
+  return salt + ":" + (await derive(password, salt)).toString("hex");
+}
+
+export const digest = (text: string) => createHash("sha256").update(text).digest();
+
+export async function validPassword(input: unknown, hash?: string | null) {
   const config = adminConfig();
-  if (!config || typeof input !== "string") return false;
-  const digest = (text: string) => createHash("sha256").update(text).digest();
-  return timingSafeEqual(digest(config.password), digest(input));
+  if (!config || typeof input !== "string" || input.length > 1024) return false;
+  if (!hash) return timingSafeEqual(digest(config.password), digest(input));
+  const [salt, saved] = hash.split(":");
+  return timingSafeEqual(Buffer.from(saved, "hex"), await derive(input, salt));
 }
 
 export async function isAdmin() {
-  return (await adminSession())?.admin === true;
+  const session = await adminSession();
+  if (!session?.admin) return false;
+  return session.version === (await credential())?.version;
 }
 
 export function unauthorized() {

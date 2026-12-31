@@ -1,321 +1,495 @@
 "use client";
 
-import type { Enquiry } from "@prisma/client";
-import Link from "next/link";
-import { useState, useEffect } from "react";
+import { useEffect, useRef, useState, useCallback } from "react";
+import {
+  Bell,
+  Settings2,
+  RefreshCw,
+  CalendarClock,
+  LogOut,
+  ArrowUpRight,
+  ArrowDownToLine,
+  Plus,
+  ChevronRight,
+  ChartNoAxesCombined,
+  Search,
+  Inbox,
+  UsersRound,
+  PanelLeft,
+  X,
+  SlidersHorizontal,
+  ArrowDownWideNarrow,
+} from "lucide-react";
+import { Brand } from "../ui/brand";
+import { type Lead, stages, projects, closed, serviceName, ist, stamp, due, money } from "../lib/crm";
+import { request } from "./client";
+import { Stats, Settings, Reports } from "./overview";
+import { LeadDetails, NewLead, Drawer } from "./lead";
 
-export default function DashboardPage() {
-  const [enquiries, setEnquiries] = useState<Enquiry[]>([]);
+const sections = [
+  { label: "Enquiries", icon: Inbox },
+  { label: "Follow-ups", icon: CalendarClock },
+  { label: "Clients", icon: UsersRound },
+  { label: "Reports", icon: ChartNoAxesCombined },
+  { label: "Settings", icon: Settings2 },
+] as const;
+type Page = (typeof sections)[number]["label"];
+type Panel = { show: "lead"; id: string } | { show: "new" | "alerts" } | null;
+const dueSort = (a: Lead, b: Lead) =>
+  a.followUpAt && b.followUpAt
+    ? a.followUpAt.localeCompare(b.followUpAt)
+    : Number(Boolean(b.followUpAt)) - Number(Boolean(a.followUpAt));
+const pageSize = 12;
+
+export default function Dashboard() {
+  const [page, setPage] = useState<Page>("Enquiries");
+  const [panel, setPanel] = useState<Panel>(null);
+  const [nav, setNav] = useState(false);
+  const [status, setStatus] = useState("All");
+  const [search, setSearch] = useState("");
+  const [sort, setSort] = useState("Newest");
+  const [offset, setOffset] = useState(0);
+  const [now, setNow] = useState(0);
+  const [leads, setLeads] = useState<Lead[]>([]);
+  const [email, setEmail] = useState(false);
+  const [loaded, setLoaded] = useState(false);
+  const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [loading, setLoading] = useState(true);
-  const [filterStatus, setFilterStatus] = useState("all");
-  const [searchQuery, setSearchQuery] = useState("");
-
-  useEffect(() => {
-    // Fetch enquiries from API
-    fetch("/api/enquiry")
-      .then((res) => {
-        if (res.status === 401) window.location.replace("/login");
-        if (!res.ok) throw new Error("Enquiries unavailable");
-        return res.json();
-      })
-      .then((data) => {
-        setEnquiries(data.enquiries || []);
-        setLoading(false);
-      })
-      .catch(() => {
-        setError("Could not load enquiries. Please reload.");
-        setLoading(false);
-      });
-  }, []);
-
-  async function updateStatus(id: string, status: string) {
-    setError("");
+  const [ping, setPing] = useState("");
+  const last = useRef<Set<string> | null>(null);
+  const sequence = useRef(0);
+  const refresh = useCallback(async () => {
+    const ticket = ++sequence.current;
+    setBusy(true);
     try {
-      const res = await fetch("/api/enquiry/" + id, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ status }),
-      });
-      if (res.status === 401) window.location.replace("/login");
-      if (!res.ok) throw new Error("Update failed");
-      setEnquiries((current) => current.map((row) => row.id === id ? { ...row, status } : row));
+      const data = await request<{ enquiries: Lead[]; emailEnabled: boolean }>("/api/enquiry");
+      if (ticket !== sequence.current) return;
+      const count = data.enquiries.filter(
+        (l) => last.current && !last.current.has(l.id) && l.status === "New",
+      ).length;
+      if (count) setPing(count === 1 ? "1 new enquiry" : count + " new enquiries");
+      last.current = new Set(data.enquiries.map((l) => l.id));
+      setNow(Date.now());
+      setLeads(data.enquiries);
+      setEmail(data.emailEnabled);
+      setError("");
+      setLoaded(true);
     } catch {
-      setError("Could not update the enquiry status. Please retry.");
+      if (ticket === sequence.current)
+        setError("Couldn’t refresh enquiries. Check your connection and retry.");
+    } finally {
+      if (ticket === sequence.current) setBusy(false);
+    }
+  }, []);
+  useEffect(() => {
+    void refresh();
+    const tick = () => {
+      if (!document.hidden) void refresh();
+    };
+    const timer = window.setInterval(tick, 60000);
+    document.addEventListener("visibilitychange", tick);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", tick);
+    };
+  }, [refresh]);
+
+  function navigate(next: Page) {
+    window.scrollTo({ top: 0, behavior: "instant" });
+    setNav(false);
+    setPage(next);
+    setSearch("");
+    setStatus("All");
+    setOffset(0);
+    setSort(next === "Follow-ups" ? "Next due" : "Newest");
+  }
+  function saved(lead: Lead) {
+    sequence.current++;
+    setBusy(false);
+    last.current?.add(lead.id);
+    if (panel?.show === "new") {
+      navigate("Enquiries");
+      setPing("New lead added");
+    }
+    setLeads((rows) => [lead, ...rows.filter((l) => l.id !== lead.id)]);
+    setNow(Date.now());
+  }
+  async function signOut() {
+    try {
+      await request("/api/session", "DELETE");
+      window.location.replace("/login");
+    } catch {
+      setError("Sign out failed. Please retry.");
     }
   }
-
-  async function logout() {
-    await fetch("/api/session", { method: "DELETE" });
-    window.location.replace("/login");
-  }
-
-  const filteredEnquiries = enquiries.filter((enquiry: Enquiry) => {
-    // Filter by status
-    if (filterStatus !== "all" && enquiry.status !== filterStatus) {
-      return false;
-    }
-    // Filter by search query
-    if (searchQuery) {
-      const query = searchQuery.toLowerCase();
+  const scheduled = leads.filter((l) => !closed(l.status) && l.followUpAt).sort(dueSort);
+  const clients = leads.filter((l) => l.status === "Won");
+  const urgent = scheduled.filter((l) => due(l, now));
+  const alerts = [...urgent, ...leads.filter((l) => l.status === "New" && !due(l, now))];
+  const follow = page === "Follow-ups";
+  const client = page === "Clients";
+  const rows = client ? clients : follow ? scheduled : leads;
+  const query = search.trim().toLowerCase();
+  const filtered = rows
+    .filter((l) => {
+      const stage = client ? l.projectStage || projects[0] : l.status;
+      if (
+        status !== "All" &&
+        !(follow ? (status === "Due now" ? due(l, now) : !due(l, now)) : stage === status)
+      )
+        return false;
       return (
-        enquiry.name.toLowerCase().includes(query) ||
-        enquiry.email.toLowerCase().includes(query) ||
-        enquiry.businessName?.toLowerCase().includes(query) ||
-        enquiry.serviceRequested?.toLowerCase().includes(query)
+        !query ||
+        [
+          l.name,
+          l.email,
+          l.phone,
+          l.reference,
+          l.businessName,
+          l.projectName,
+          l.serviceRequested,
+          serviceName(l.serviceRequested),
+          l.message,
+          l.source,
+        ].some((v) => v?.toLowerCase().includes(query))
       );
-    }
-    return true;
-  });
-
-  const statusCounts = {
-    New: 0,
-    Contacted: 0,
-    Interested: 0,
-    "Proposal Sent": 0,
-    Negotiation: 0,
-    Won: 0,
-    Lost: 0,
-  };
-
-  enquiries.forEach((enquiry: Enquiry) => {
-    if (Object.hasOwn(statusCounts, enquiry.status)) {
-      statusCounts[enquiry.status]++;
-    }
-  });
-
+    })
+    .sort((a, b) =>
+      sort === "Next due"
+        ? dueSort(a, b)
+        : sort === "Highest value"
+          ? (b.dealValue ?? -1) - (a.dealValue ?? -1)
+          : sort === "Name"
+            ? a.name.localeCompare(b.name)
+            : b.createdAt.localeCompare(a.createdAt),
+    );
+  const start = Math.min(offset, Math.max(0, Math.floor((filtered.length - 1) / pageSize) * pageSize));
+  const open = (id: string) => setPanel({ show: "lead", id });
+  const close = () => setPanel(null);
   return (
-    <div className="min-h-screen bg-softBackground">
-      <div className="px-6 py-10">
-        <div className="mb-6 flex justify-end gap-6">
-          <a href="/api/enquiry/export-csv" download>Export CSV</a>
-          <button onClick={logout}>Sign out</button>
+    <div
+      className="workspace desk"
+      onKeyDown={(e) => {
+        if (e.key === "Escape") setNav(false);
+      }}
+    >
+      {nav && <button className="shade" aria-label="Close sidebar" onClick={() => setNav(false)} />}
+      <aside className={nav ? "show" : ""} id="workspace-nav">
+        <div className="brand-line">
+          <Brand />
+          <button className="square toggle" aria-label="Close navigation" onClick={() => setNav(false)}>
+            <X />
+          </button>
         </div>
-        {error && <p role="alert" className="text-error mb-6">{error}</p>}
-        {loading && <p role="status">Loading enquiries…</p>}
-        {/* Metrics Overview */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
-          <div className="bg-white rounded-2xl p-6 border border-slateGrey/20">
-            <div className="flex items-baseline justify-between">
-              <div>
-                <p className="font-inter text-sm text-slateGrey">Total Enquiries</p>
-                <p className="font-manrope font-bold text-3xl text-midnightNavy">{enquiries.length}</p>
-              </div>
-              <div className="bg-foxOrange/10 rounded-lg p-3">
-                <svg
-                  width="24"
-                  height="24"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="var(--color-fox-orange)"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <circle cx="12" cy="12" r="10" />
-                  <polyline points="12 6 12 12 16 14" />
-                  <polyline points="12 18 12 16 8 14" />
-                </svg>
-              </div>
-            </div>
-          </div>
-          <div className="bg-white rounded-2xl p-6 border border-slateGrey/20">
-            <div className="flex items-baseline justify-between">
-              <div>
-                <p className="font-inter text-sm text-slateGrey">New</p>
-                <p className="font-manrope font-bold text-3xl text-foxOrange">{statusCounts.New}</p>
-              </div>
-              <div className="bg-foxOrange/10 rounded-lg p-3">
-                <svg
-                  width="24"
-                  height="24"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="var(--color-fox-orange)"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <circle cx="12" cy="12" r="10" />
-                  <polyline points="12 6 12 12 16 14" />
-                  <polyline points="12 18 12 16 8 14" />
-                </svg>
-              </div>
-            </div>
-          </div>
-          <div className="bg-white rounded-2xl p-6 border border-slateGrey/20">
-            <div className="flex items-baseline justify-between">
-              <div>
-                <p className="font-inter text-sm text-slateGrey">Converted</p>
-                <p className="font-manrope font-bold text-3xl text-success">{statusCounts.Won}</p>
-              </div>
-              <div className="bg-success/10 rounded-lg p-3">
-                <svg
-                  width="24"
-                  height="24"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="var(--color-success)"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <path d="M5 12h14" />
-                  <path d="M12 5l7 7-7 7" />
-                </svg>
-              </div>
-            </div>
-          </div>
-          <div className="bg-white rounded-2xl p-6 border border-slateGrey/20">
-            <div className="flex items-baseline justify-between">
-              <div>
-                <p className="font-inter text-sm text-slateGrey">Pipeline</p>
-                <p className="font-manrope font-bold text-3xl text-foxOrange">
-                  {enquiries.length - statusCounts.New - statusCounts.Won - statusCounts.Lost}
-                </p>
-              </div>
-              <div className="bg-foxOrange/10 rounded-lg p-3">
-                <svg
-                  width="24"
-                  height="24"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="var(--color-fox-orange)"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <circle cx="12" cy="12" r="10" />
-                  <polyline points="12 6 12 12 16 14" />
-                  <polyline points="12 18 12 16 8 14" />
-                </svg>
-              </div>
-            </div>
-          </div>
+        <small>Workspace</small>
+        <nav aria-label="Workspace">
+          {sections.map(({ label, icon: Icon }) => (
+            <button
+              key={label}
+              aria-current={label === page ? "page" : undefined}
+              onClick={() => navigate(label)}
+            >
+              <Icon />
+              {label}
+              {label === "Follow-ups" && urgent.length > 0 && <span>{urgent.length}</span>}
+            </button>
+          ))}
+        </nav>
+        <div className="side-end">
+          <a href="/" target="_blank" rel="noreferrer">
+            <ArrowUpRight /> View website
+          </a>
+          <button onClick={signOut}>
+            <LogOut /> Sign out
+          </button>
         </div>
-
-        {/* Enquiries Table */}
-        <div className="bg-white rounded-2xl p-6 border border-slateGrey/20 mb-12">
-          <h3 className="font-manrope font-semibold text-2xl text-midnightNavy mb-6">
-            Enquiry Pipeline
-          </h3>
-          
-          {/* Filter */}
-          <div className="grid grid-cols-2 gap-4 mb-6">
-            <div>
-              <select
-                value={filterStatus}
-                onChange={(e) => setFilterStatus(e.target.value)}
-                className="w-full px-4 py-3 rounded-lg border border-slateGrey/20 placeholder-slateGrey/40 focus:outline-none focus:border-foxOrange transition-colors"
-              >
-                <option value="all">All Statuses</option>
-                <option value="New">New</option>
-                <option value="Contacted">Contacted</option>
-                <option value="Interested">Interested</option>
-                <option value="Proposal Sent">Proposal Sent</option>
-                <option value="Negotiation">Negotiation</option>
-                <option value="Won">Won</option>
-                <option value="Lost">Lost</option>
-              </select>
-            </div>
-            <div>
-              <input
-                type="text"
-                placeholder="Search enquiries..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full px-4 py-3 rounded-lg border border-slateGrey/20 placeholder-slateGrey/40 focus:outline-none focus:border-foxOrange transition-colors"
-              />
-            </div>
-          </div>
-
-          {/* Table */}
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-max">
-              <thead>
-                <tr className="border-b border-slateGrey/20">
-                  <th className="font-manrope font-semibold text-sm text-slateGrey py-4 px-6">#</th>
-                  <th className="font-manrope font-semibold text-sm text-slateGrey py-4 px-6">Name</th>
-                  <th className="font-manrope font-semibold text-sm text-slateGrey py-4 px-6">Email</th>
-                  <th className="font-manrope font-semibold text-sm text-slateGrey py-4 px-6">Service</th>
-                  <th className="font-manrope font-semibold text-sm text-slateGrey py-4 px-6">Budget</th>
-                  <th className="font-manrope font-semibold text-sm text-slateGrey py-4 px-6">Status</th>
-                  <th className="font-manrope font-semibold text-sm text-slateGrey py-4 px-6">Date</th>
-                  <th className="font-manrope font-semibold text-sm text-slateGrey py-4 px-6">Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {filteredEnquiries.map((enquiry: Enquiry, index: number) => {
-                  const statusColors: any = {
-                    New: "bg-foxOrange/10 text-foxOrange",
-                    Contacted: "bg-orange-100 text-orange-800",
-                    Interested: "bg-amber-100 text-amber-800",
-                    "Proposal Sent": "bg-blue-100 text-blue-800",
-                    Negotiation: "bg-purple-100 text-purple-800",
-                    Won: "bg-success/10 text-success",
-                    Lost: "bg-error/10 text-error",
-                  };
-
-                  const statusBg = statusColors[enquiry.status] || "bg-slateGrey/10 text-slateGrey";
-
-                  return (
-                    <tr key={enquiry.id} className="border-b border-slateGrey/20 hover:bg-foxOrange/5">
-                      <td className="font-manrope font-medium text-sm text-midnightNavy py-4 px-6">
-                        {index + 1}
-                      </td>
-                      <td className="font-manrope font-medium text-sm text-midnightNavy py-4 px-6">
-                        <details className="max-w-xs whitespace-normal">
-                          <summary className="cursor-pointer">{enquiry.name}</summary>
-                          <p className="break-words">{enquiry.businessName} {enquiry.phone}</p>
-                          <p className="break-words whitespace-pre-line">{enquiry.message}</p>
-                        </details>
-                      </td>
-                      <td className="font-manrope font-small text-sm text-slateGrey py-4 px-6">
-                        {enquiry.email}
-                      </td>
-                      <td className="font-manrope font-small text-sm text-slateGrey py-4 px-6">
-                        {enquiry.serviceRequested || "Not specified"}
-                      </td>
-                      <td className="font-manrope font-small text-sm text-slateGrey py-4 px-6">
-                        {enquiry.budget || "Not specified"}
-                      </td>
-                      <td>
-                        <span
-                          className={`font-manrope font-small text-sm px-2 py-1 rounded ${statusBg}`}
-                        >
-                          {enquiry.status}
-                        </span>
-                      </td>
-                      <td className="font-manrope font-small text-xs text-slateGrey/60 py-4 px-6">
-                        {enquiry.createdAt ? new Date(enquiry.createdAt).toLocaleDateString() : "N/A"}
-                      </td>
-                      <td className="py-4 px-6">
-                        <select
-                          aria-label={`Status for ${enquiry.name}`}
-                          value={enquiry.status}
-                          onChange={(event) => updateStatus(enquiry.id, event.target.value)}
-                        >
-                          {Object.keys(statusCounts).map((status) => <option key={status}>{status}</option>)}
-                        </select>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        {/* CTA */}
-        <div className="mt-12 text-center">
-          <Link
-            href="/contact"
-            className="font-manrope font-medium text-warmWhite bg-foxOrange px-6 py-3 rounded-full hover:bg-orange-600 transition-colors"
+      </aside>
+      <main className="workspace-main">
+        <header className="toolbar">
+          <button
+            className="toggle square"
+            aria-label="Open navigation"
+            aria-expanded={nav}
+            aria-controls="workspace-nav"
+            onClick={() => setNav(true)}
           >
-            Submit New Enquiry
-          </Link>
+            <PanelLeft />
+          </button>
+          <span className="crumb">
+            Workspace <ChevronRight />
+          </span>
+          <b>{page}</b>
+          <div className="toolbar-end">
+            <time>{now ? stamp(now) : ""}</time>
+            <button className="square" disabled={busy} aria-label="Refresh enquiries" onClick={refresh}>
+              <RefreshCw />
+            </button>
+            <button
+              className="square"
+              aria-label={"Notifications, " + alerts.length + " pending"}
+              onClick={() => {
+                setPanel({ show: "alerts" });
+                setPing("");
+              }}
+            >
+              <Bell />
+              {!!alerts.length && <i />}
+            </button>
+            <button aria-label="Account settings" className="avatar" onClick={() => navigate("Settings")}>
+              A
+            </button>
+          </div>
+        </header>
+        <div className="workspace-body">
+          <div className="page-head">
+            <div>
+              <h1>{page}</h1>
+              <p>
+                {page === "Enquiries"
+                  ? "Manage leads from first contact to signed work."
+                  : follow
+                    ? "Review scheduled calls and replies in India Standard Time."
+                    : client
+                      ? "Track won deals and project delivery."
+                      : page === "Reports"
+                        ? "Sales performance across all enquiries."
+                        : "Manage workspace alerts and account access."}
+              </p>
+            </div>
+            {page === "Enquiries" && (
+              <div className="page-actions">
+                <a className="crm-btn" href="/api/enquiry/export-csv" download>
+                  <ArrowDownToLine />
+                  Export CSV
+                </a>
+                <button className="crm-btn primary" onClick={() => setPanel({ show: "new" })}>
+                  <Plus /> Add lead
+                </button>
+              </div>
+            )}
+          </div>
+          {error && (
+            <p className="crm-error" role="alert">
+              {error} <button onClick={refresh}>Retry</button>
+            </p>
+          )}
+          {ping && (
+            <div className="ping" role="status">
+              <button
+                onClick={() => {
+                  navigate("Enquiries");
+                  setPing("");
+                }}
+              >
+                {ping} · View inbox
+              </button>
+              <button aria-label="Dismiss" onClick={() => setPing("")}>
+                <X />
+              </button>
+            </div>
+          )}
+          {!loaded ? (
+            !error && <p role="status">Loading workspace…</p>
+          ) : page === "Reports" ? (
+            <Reports leads={leads} now={now} />
+          ) : page === "Settings" ? (
+            <Settings email={email} leads={leads} />
+          ) : (
+            <>
+              {page === "Enquiries" && <Stats leads={leads} now={now} />}
+              <section className="inbox block">
+                <div className="inbox-head">
+                  <h2>
+                    {client ? "Projects" : follow ? "Schedule" : "Lead inbox"} <span>{filtered.length}</span>
+                  </h2>
+                  <div className="table-controls">
+                    <div className="search-box">
+                      <Search />
+                      <input
+                        aria-label="Search leads"
+                        type="search"
+                        value={search}
+                        onChange={(e) => {
+                          setSearch(e.target.value);
+                          setOffset(0);
+                        }}
+                        placeholder="Search leads…"
+                      />
+                    </div>
+                    <div>
+                      <SlidersHorizontal />
+                      <select
+                        aria-label="Filter by status"
+                        value={status}
+                        onChange={(e) => {
+                          setStatus(e.target.value);
+                          setOffset(0);
+                        }}
+                      >
+                        <option value="All">
+                          {follow ? "All times" : client ? "All projects" : "All stages"}
+                        </option>
+                        {(follow ? ["Due now", "Upcoming"] : client ? projects : stages).map((s) => (
+                          <option key={s}>{s}</option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <ArrowDownWideNarrow />
+                      <select
+                        aria-label="Sort by"
+                        value={sort}
+                        onChange={(e) => {
+                          setSort(e.target.value);
+                          setOffset(0);
+                        }}
+                      >
+                        <option>Newest</option>
+                        {!client && <option>Next due</option>}
+                        <option>Highest value</option>
+                        <option>Name</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+                <div className="lead-grid col-labels">
+                  <span>{client ? "Client" : "Lead"}</span>
+                  <span>{client ? "Project" : "Service"}</span>
+                  <span>Stage</span>
+                  <span>{client ? "Target date" : "Follow-up · IST"}</span>
+                  <span>Value</span>
+                  <span />
+                </div>
+                {filtered.slice(start, start + pageSize).map((l) => (
+                  <button
+                    key={l.id}
+                    className="lead-grid lead-row"
+                    aria-label={"Open " + l.name}
+                    onClick={() => open(l.id)}
+                  >
+                    <span className="identity">
+                      <span className="initial">{l.name.trim().charAt(0).toUpperCase()}</span>
+                      <span>
+                        <b>{l.name}</b>
+                        <small>{l.businessName || l.email}</small>
+                      </span>
+                    </span>
+                    <span className="row-service">
+                      {(client && l.projectName) || serviceName(l.serviceRequested)}
+                      <small>
+                        {client ? (l.wonAt ? "Won " + stamp(l.wonAt) : "Won") : stamp(l.createdAt)}
+                      </small>
+                    </span>
+                    <span className="row-stage">
+                      <span className="tag" data-stage={client ? "Won" : l.status}>
+                        {client ? l.projectStage || projects[0] : l.status}
+                      </span>
+                    </span>
+                    <span className={due(l, now) ? "row-date overdue" : "row-date"}>
+                      {client ? (
+                        l.targetDate ? (
+                          stamp(l.targetDate)
+                        ) : (
+                          "No target"
+                        )
+                      ) : l.followUpAt ? (
+                        <>
+                          {due(l, now) ? "Due · " : ""}
+                          {ist(l.followUpAt).slice(0, 10) === ist(now).slice(0, 10)
+                            ? "Today"
+                            : stamp(l.followUpAt).replace(/ \d{4}$/, "")}
+                          <small>{ist(l.followUpAt).slice(-5)}</small>
+                        </>
+                      ) : closed(l.status) ? (
+                        "Closed"
+                      ) : (
+                        "Unscheduled"
+                      )}
+                    </span>
+                    <span className="row-amount">{l.dealValue !== null ? money(l.dealValue) : "—"}</span>
+                    <ChevronRight />
+                  </button>
+                ))}
+                {filtered.length === 0 && (
+                  <div className="empty">
+                    <Inbox />
+                    <h3>
+                      {rows.length
+                        ? "No matching leads"
+                        : follow
+                          ? "No follow-ups scheduled"
+                          : client
+                            ? "No won projects yet"
+                            : "Your inbox is ready"}
+                    </h3>
+                    {rows.length ? (
+                      <button className="crm-link" onClick={() => navigate(page)}>
+                        Clear filters
+                      </button>
+                    ) : (
+                      <p>
+                        {client
+                          ? "Mark an enquiry Won to start tracking a project."
+                          : follow
+                            ? "Set a reminder in a lead’s details."
+                            : "Website enquiries and manually added leads will appear here."}
+                      </p>
+                    )}
+                  </div>
+                )}
+                <div className="pages">
+                  <span>
+                    {filtered.length ? start + 1 : 0}–{Math.min(start + pageSize, filtered.length)} of{" "}
+                    {filtered.length}
+                  </span>
+                  <button disabled={!start} onClick={() => setOffset(start - pageSize)}>
+                    Previous
+                  </button>
+                  <button
+                    disabled={start + pageSize >= filtered.length}
+                    onClick={() => setOffset(start + pageSize)}
+                  >
+                    Next
+                  </button>
+                </div>
+              </section>
+            </>
+          )}
         </div>
-      </div>
+      </main>
+      {panel?.show === "new" && <NewLead onClose={close} onSave={saved} />}
+      {panel?.show === "lead" && <LeadDetails onClose={close} id={panel.id} onSave={saved} />}
+      {panel?.show === "alerts" && (
+        <Drawer title="Notifications" onClose={close}>
+          <div className="alert-list">
+            <p>New enquiries and outstanding follow-ups</p>
+            {!alerts.length && <p>You’re all caught up.</p>}
+            {alerts.map((l) => (
+              <button key={l.id} onClick={() => open(l.id)}>
+                <Bell />
+                <span>
+                  <b>{l.name}</b>
+                  <small>
+                    {due(l, now)
+                      ? "Follow-up due · " + stamp(l.followUpAt!, true)
+                      : "New enquiry · " + stamp(l.createdAt, true)}
+                  </small>
+                </span>
+                <ChevronRight />
+              </button>
+            ))}
+            <button
+              className="crm-link"
+              onClick={() => {
+                close();
+                navigate("Settings");
+              }}
+            >
+              <Settings2 /> Alert settings
+            </button>
+          </div>
+        </Drawer>
+      )}
     </div>
   );
 }

@@ -19,11 +19,50 @@ model Enquiry {
   message          String?
   status           String   @default("New")
   source           String   @default("website")
+  followUpAt       DateTime?
+  dealValue        Int?
+  wonAt            DateTime?
+  projectName      String?  @db.VarChar(160)
+  projectStage     String?  @db.VarChar(32)
+  targetDate       DateTime? @db.Date
+  activity         EnquiryActivity[]
+  alert            EnquiryAlert?
   createdAt        DateTime @default(now())
   updatedAt        DateTime @updatedAt
 
   // Index for efficient status queries
   @@index([status, createdAt])
+  @@index([followUpAt])
+}
+
+model EnquiryActivity {
+  id        String   @id @default(uuid())
+  enquiryId String
+  enquiry   Enquiry  @relation(fields: [enquiryId], references: [id], onDelete: Cascade)
+  kind      String
+  body      String
+  createdAt DateTime @default(now())
+
+  @@index([enquiryId, createdAt])
+}
+
+// Outbox for delivery to the configured agency inbox only.
+model EnquiryAlert {
+  enquiryId     String   @id
+  enquiry       Enquiry  @relation(fields: [enquiryId], references: [id], onDelete: Cascade)
+  attempts      Int      @default(0)
+  nextAttemptAt DateTime @default(now())
+  acceptedAt    DateTime?
+
+  @@index([acceptedAt, nextAttemptAt])
+}
+
+// The existing single-admin login uses ADMIN_PASSWORD until the first password change.
+model AdminCredential {
+  id           String   @id
+  version      String   @default(uuid())
+  passwordHash String?
+  recoveryHash String?
 }
 
 // Service model - agency services

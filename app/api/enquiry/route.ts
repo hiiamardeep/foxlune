@@ -1,12 +1,21 @@
 import { randomUUID } from "node:crypto";
 import { database } from "../../lib/db";
 import { isAdmin, unauthorized } from "../../lib/admin";
+import { processAlerts, emailEnabled } from "../../lib/alerts";
+import { sources } from "../../lib/crm";
 
 export async function GET() {
   if (!(await isAdmin())) return unauthorized();
   try {
-    const enquiries = await database().enquiry.findMany({ orderBy: { createdAt: "desc" } });
-    return Response.json({ enquiries }, { headers: { "Cache-Control": "private, no-store" } });
+    const enquiries = await database().enquiry.findMany({
+      orderBy: { createdAt: "desc" },
+      include: { alert: true },
+    });
+    processAlerts();
+    return Response.json(
+      { enquiries, emailEnabled: emailEnabled() },
+      { headers: { "Cache-Control": "private, no-store" } },
+    );
   } catch {
     return Response.json({ error: "Failed to fetch enquiries" }, { status: 503 });
   }
@@ -21,7 +30,7 @@ export async function POST(request: Request) {
   }
 
   const body = await request.json().catch(() => null);
-  const field = (value: unknown) => typeof value === "string" ? value.trim() : "";
+  const field = (value: unknown) => (typeof value === "string" ? value.trim() : "");
   const name = field(body?.name);
   const email = field(body?.email).toLowerCase();
   const message = field(body?.message);
@@ -29,18 +38,29 @@ export async function POST(request: Request) {
   const businessName = field(body?.businessName);
   const serviceRequested = field(body?.serviceRequested ?? body?.service);
   const budget = field(body?.budget);
-
-  if (!name || !message || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
-      name.length > 191 || email.length > 254 || message.length > 5000 ||
-      phone.length > 20 || businessName.length > 191 || serviceRequested.length > 100 ||
-      budget.length > 50) {
+  const source = field(body?.source) || "website";
+  const manual = source !== "website";
+  if (manual && !(await isAdmin())) return unauthorized();
+  if (
+    (manual && !sources.includes(source)) ||
+    !name ||
+    !message ||
+    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
+    name.length > 191 ||
+    email.length > 254 ||
+    message.length > 5000 ||
+    phone.length > 20 ||
+    businessName.length > 191 ||
+    serviceRequested.length > 100 ||
+    budget.length > 50
+  ) {
     return Response.json({ error: "Check the enquiry fields" }, { status: 400 });
   }
 
   try {
     const prisma = database();
     const duplicate = await prisma.enquiry.findFirst({
-      where: { email, name, message, createdAt: { gte: new Date(Date.now() - 60000) } },
+      where: { email, name, message, serviceRequested, createdAt: { gte: new Date(Date.now() - 60000) } },
       select: { id: true },
     });
     if (duplicate) {
@@ -48,10 +68,25 @@ export async function POST(request: Request) {
     }
 
     const reference = "FXL" + randomUUID().replaceAll("-", "").toUpperCase();
-    await prisma.enquiry.create({
-      data: { name, email, message, phone, businessName, serviceRequested, budget, reference },
+    const notify = !manual && emailEnabled();
+    const enquiry = await prisma.enquiry.create({
+      data: {
+        name,
+        email,
+        message,
+        phone,
+        businessName,
+        serviceRequested,
+        budget,
+        reference,
+        source,
+        followUpAt: new Date(Date.now() + 86400000),
+        ...(notify ? { alert: { create: {} } } : {}),
+      },
+      include: { alert: true },
     });
-    return Response.json({ success: true, reference }, { status: 201 });
+    if (notify) processAlerts();
+    return Response.json({ success: true, reference, ...(manual ? { enquiry } : {}) }, { status: 201 });
   } catch {
     return Response.json({ error: "Failed to submit enquiry. Please try again." }, { status: 503 });
   }
