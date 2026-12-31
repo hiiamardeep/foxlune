@@ -1,3 +1,4 @@
+import { UsersRound } from "lucide-react";
 import Link from "next/link";
 
 export default function AboutPage() {
@@ -391,13 +392,7 @@ export default function AboutPage() {
               </li>
             </ul>
           </div>
-          <Image
-            src="/placeholder-team.svg"
-            alt="Foxlune team"
-            width={400}
-            height={400}
-            className="rounded-2xl object-cover border border-white/10"
-          />
+          <UsersRound aria-hidden className="mx-auto w-1/2 h-auto text-foxOrange" strokeWidth={1} />
         </div>
       </div>
     </main>

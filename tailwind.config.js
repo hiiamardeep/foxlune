@@ -2,7 +2,6 @@
 module.exports = {
   content: [
     "./app/**/*.{js,ts,jsx,tsx}",
-    "./pages/**/*.{js,ts,jsx,tsx}",
     "./components/**/*.{js,ts,jsx,tsx}",
   ],
   theme: {
@@ -17,8 +16,8 @@ module.exports = {
         error: "#DC2626",
       },
       fontFamily: {
-        manrope: ["Manrope", "sans-serif"],
-        inter: ["Inter", "sans-serif"],
+        manrope: ["Manrope Variable", "sans-serif"],
+        inter: ["Inter Variable", "sans-serif"],
       },
     },
   },

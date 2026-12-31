@@ -1,10 +1,12 @@
 "use client";
 
+import type { Enquiry } from "@prisma/client";
 import Link from "next/link";
 import { useState, useEffect } from "react";
 
 export default function DashboardPage() {
-  const [enquiries, setEnquiries] = useState([]);
+  const [enquiries, setEnquiries] = useState<Enquiry[]>([]);
+  const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
   const [filterStatus, setFilterStatus] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
@@ -12,18 +14,43 @@ export default function DashboardPage() {
   useEffect(() => {
     // Fetch enquiries from API
     fetch("/api/enquiry")
-      .then((res) => res.json())
+      .then((res) => {
+        if (res.status === 401) window.location.replace("/login");
+        if (!res.ok) throw new Error("Enquiries unavailable");
+        return res.json();
+      })
       .then((data) => {
         setEnquiries(data.enquiries || []);
         setLoading(false);
       })
-      .catch((err) => {
-        console.error("Failed to fetch enquiries:", err);
+      .catch(() => {
+        setError("Could not load enquiries. Please reload.");
         setLoading(false);
       });
-  }, [filterStatus, searchQuery]);
+  }, []);
 
-  const filteredEnquiries = enquiries.filter((enquiry: any) => {
+  async function updateStatus(id: string, status: string) {
+    setError("");
+    try {
+      const res = await fetch("/api/enquiry/" + id, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status }),
+      });
+      if (res.status === 401) window.location.replace("/login");
+      if (!res.ok) throw new Error("Update failed");
+      setEnquiries((current) => current.map((row) => row.id === id ? { ...row, status } : row));
+    } catch {
+      setError("Could not update the enquiry status. Please retry.");
+    }
+  }
+
+  async function logout() {
+    await fetch("/api/session", { method: "DELETE" });
+    window.location.replace("/login");
+  }
+
+  const filteredEnquiries = enquiries.filter((enquiry: Enquiry) => {
     // Filter by status
     if (filterStatus !== "all" && enquiry.status !== filterStatus) {
       return false;
@@ -34,8 +61,8 @@ export default function DashboardPage() {
       return (
         enquiry.name.toLowerCase().includes(query) ||
         enquiry.email.toLowerCase().includes(query) ||
-        enquiry.businessName.toLowerCase().includes(query) ||
-        enquiry.serviceRequested.toLowerCase().includes(query)
+        enquiry.businessName?.toLowerCase().includes(query) ||
+        enquiry.serviceRequested?.toLowerCase().includes(query)
       );
     }
     return true;
@@ -51,67 +78,21 @@ export default function DashboardPage() {
     Lost: 0,
   };
 
-  enquiries.forEach((enquiry: any) => {
-    if (statusCounts[enquiry.status]) {
+  enquiries.forEach((enquiry: Enquiry) => {
+    if (Object.hasOwn(statusCounts, enquiry.status)) {
       statusCounts[enquiry.status]++;
     }
   });
 
   return (
     <div className="min-h-screen bg-softBackground">
-      {/* Header */}
-      <nav className="fixed top-0 left-0 right-0 z-50 bg-midnightNavy/90 backdrop-blur-sm border-b border-slateGrey/20">
-        <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
-          <Link
-            href="/"
-            className="font-manrope font-bold text-2xl text-warmWhite hover:text-foxOrange transition-colors"
-          >
-            Foxlune
-          </Link>
-          <div className="hidden md:flex items-center gap-8">
-            <Link
-              href="#services"
-              className="font-medium text-slateGrey hover:text-foxOrange transition-colors"
-            >
-              Services
-            </Link>
-            <Link
-              href="#pricing"
-              className="font-medium text-slateGrey hover:text-foxOrange transition-colors"
-            >
-              Pricing
-            </Link>
-            <Link
-              href="#contact"
-              className="font-medium text-slateGrey hover:text-foxOrange transition-colors"
-            >
-              Contact
-            </Link>
-          </div>
-          <button
-            className="md:hidden text-warmWhite"
-            aria-label="Open menu"
-          >
-            <svg
-              width="24"
-              height="24"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <line x1="3" y1="6" x2="21" y2="6" />
-              <line x1="3" y1="12" x2="21" y2="12" />
-              <line x1="3" y1="18" x2="21" y2="18" />
-            </svg>
-          </button>
+      <div className="px-6 py-10">
+        <div className="mb-6 flex justify-end gap-6">
+          <a href="/api/enquiry/export-csv" download>Export CSV</a>
+          <button onClick={logout}>Sign out</button>
         </div>
-      </nav>
-
-      {/* Dashboard Content */}
-      <div className="pt-24 px-6">
+        {error && <p role="alert" className="text-error mb-6">{error}</p>}
+        {loading && <p role="status">Loading enquiries…</p>}
         {/* Metrics Overview */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
           <div className="bg-white rounded-2xl p-6 border border-slateGrey/20">
@@ -141,7 +122,7 @@ export default function DashboardPage() {
           <div className="bg-white rounded-2xl p-6 border border-slateGrey/20">
             <div className="flex items-baseline justify-between">
               <div>
-                <p className="font-inter text-sm text-slategrey">New</p>
+                <p className="font-inter text-sm text-slateGrey">New</p>
                 <p className="font-manrope font-bold text-3xl text-foxOrange">{statusCounts.New}</p>
               </div>
               <div className="bg-foxOrange/10 rounded-lg p-3">
@@ -264,7 +245,7 @@ export default function DashboardPage() {
                 </tr>
               </thead>
               <tbody>
-                {filteredEnquiries.map((enquiry: any, index: number) => {
+                {filteredEnquiries.map((enquiry: Enquiry, index: number) => {
                   const statusColors: any = {
                     New: "bg-foxOrange/10 text-foxOrange",
                     Contacted: "bg-orange-100 text-orange-800",
@@ -283,7 +264,11 @@ export default function DashboardPage() {
                         {index + 1}
                       </td>
                       <td className="font-manrope font-medium text-sm text-midnightNavy py-4 px-6">
-                        {enquiry.name}
+                        <details className="max-w-xs whitespace-normal">
+                          <summary className="cursor-pointer">{enquiry.name}</summary>
+                          <p className="break-words">{enquiry.businessName} {enquiry.phone}</p>
+                          <p className="break-words whitespace-pre-line">{enquiry.message}</p>
+                        </details>
                       </td>
                       <td className="font-manrope font-small text-sm text-slateGrey py-4 px-6">
                         {enquiry.email}
@@ -305,18 +290,13 @@ export default function DashboardPage() {
                         {enquiry.createdAt ? new Date(enquiry.createdAt).toLocaleDateString() : "N/A"}
                       </td>
                       <td className="py-4 px-6">
-                        <div className="flex gap-2">
-                          <button
-                            className="font-manrope font-small text-foxOrange hover:text-orange-600 transition-colors"
-                          >
-                            Update
-                          </button>
-                          <button
-                            className="font-manrope font-small text-error hover:text-red-600 transition-colors"
-                          >
-                            Delete
-                          </button>
-                        </div>
+                        <select
+                          aria-label={`Status for ${enquiry.name}`}
+                          value={enquiry.status}
+                          onChange={(event) => updateStatus(enquiry.id, event.target.value)}
+                        >
+                          {Object.keys(statusCounts).map((status) => <option key={status}>{status}</option>)}
+                        </select>
                       </td>
                     </tr>
                   );
@@ -336,108 +316,6 @@ export default function DashboardPage() {
           </Link>
         </div>
       </div>
-
-      {/* Footer */}
-      <footer className="bg-midnightNavy border-t border-slateGrey/20 mt-auto">
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-12 mb-12">
-            <div className="col-span-2 md:col-span-1">
-              <h4 className="font-manrope font-bold text-xl mb-4">Foxlune</h4>
-              <p className="text-slateGrey text-sm leading-relaxed">
-                Digital Thinking. Business Growing. Premium digital marketing and IT solutions for
-                small businesses and startups in Kozhikode, Kerala and beyond.
-              </p>
-            </div>
-            <div>
-              <h5 className="font-manrope font-semibold text-sm mb-4">Services</h5>
-              <ul className="space-y-2 text-sm">
-                <li>
-                  <Link
-                    href="/services"
-                    className="hover:text-foxOrange transition-colors"
-                  >
-                    Digital Marketing
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    href="/services"
-                    className="hover:text-foxOrange transition-colors"
-                  >
-                    Web Development
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    href="/services"
-                    className="hover:text-foxOrange transition-colors"
-                  >
-                    IT Solutions
-                  </Link>
-                </li>
-              </ul>
-            </div>
-            <div>
-              <h5 className="font-manrope font-semibold text-sm mb-4">Company</h5>
-              <ul className="space-y-2 text-sm">
-                <li>
-                  <Link href="/about" className="hover:text-foxOrange transition-colors">
-                    About
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/industries" className="hover:text-foxOrange transition-colors">
-                    Industries
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/portfolio" className="hover:text-foxOrange transition-colors">
-                    Portfolio
-                  </Link>
-                </li>
-              </ul>
-            </div>
-            <div>
-              <h5 className="font-manrope font-semibold text-sm mb-4">Contact</h5>
-              <ul className="space-y-2 text-sm">
-                <li>Kozhikode, Kerala, India</li>
-                <li>Email: info@foxlune.example</li>
-                <li>
-                  <a
-                    href="https://wa.me/919876543210"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="hover:text-foxOrange transition-colors"
-                  >
-                    WhatsApp: +91 98765 43210
-                  </a>
-                </li>
-              </ul>
-            </div>
-          </div>
-          <div className="border-t border-slateGrey/20 pt-8 flex flex-col md:flex-row justify-between align-center gap-4">
-            <p className="text-sm">
-              2024 Foxlune Digital Growth & Technology Agency. All rights reserved.
-            </p>
-            <div className="flex gap-3">
-              <Link
-                href="mailto:info@foxlune.example"
-                className="text-sm hover:text-foxOrange transition-colors"
-              >
-                info@foxlune.example
-              </Link>
-              <Link
-                href="https://wa.me/919876543210"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-sm hover:text-foxOrange transition-colors"
-              >
-                WhatsApp
-              </Link>
-            </div>
-          </div>
-        </div>
-      </footer>
     </div>
   );
 }

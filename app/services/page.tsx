@@ -16,7 +16,7 @@ export default function ServicesPage() {
 
         {/* Services Tabs */}
         <div className="mb-16">
-          <div className="flex gap-4 justify-center">
+          <div className="flex flex-wrap gap-4 justify-center">
             <TabButton
               active
               title="Digital Marketing"
@@ -88,7 +88,7 @@ export default function ServicesPage() {
           </div>
           <div className="text-right">
             <Link
-              href="#contact"
+              href="/contact"
               className="font-manrope font-medium text-foxOrange bg-warmWhite px-6 py-3 rounded-full border border-foxOrange/20 hover:border-foxOrange transition-colors"
             >
               Get a Free Quotation
@@ -139,7 +139,7 @@ export default function ServicesPage() {
           </div>
           <div className="text-right">
             <Link
-              href="#contact"
+              href="/contact"
               className="font-manrope font-medium text-foxOrange bg-warmWhite px-6 py-3 rounded-full border border-foxOrange/20 hover:border-foxOrange transition-colors"
             >
               Get a Free Quotation
@@ -186,7 +186,7 @@ export default function ServicesPage() {
           </div>
           <div className="text-right">
             <Link
-              href="#contact"
+              href="/contact"
               className="font-manrope font-medium text-foxOrange bg-warmWhite px-6 py-3 rounded-full border border-foxOrange/20 hover:border-foxOrange transition-colors"
             >
               Get a Free Quotation
@@ -206,7 +206,7 @@ function TabButton({
 }: {
   active?: boolean;
   title: string;
-  href?: string;
+  href: string;
 }) {
   const baseClassName = "font-manrope text-sm px-4 py-2 rounded-full border transition-colors";
   const activeClassName = "bg-foxOrange text-warmWhite";
@@ -215,11 +215,11 @@ function TabButton({
   const className = active ? activeClassName : inactiveClassName;
 
   return (
-    <button
+    <Link href={href}
       className={baseClassName + " " + className}
     >
       {title}
-    </button>
+    </Link>
   );
 }
 
@@ -233,10 +233,10 @@ function ServiceAccordianItem({
 }) {
   return (
     <div className="group bg-slateGrey/5 rounded-lg p-4 mb-2 hover:bg-white transition-colors">
-      <h4 className="font-manrope font-medium text-sm text-warmWhite">
+      <h4 className="font-manrope font-medium text-sm text-midnightNavy">
         {title}
       </h4>
-      <p className="text-xs text-slateGrey/60 line-through group-hover:line-through group-hover:text-slateGrey/90 transition-colors">
+      <p className="text-xs text-slateGrey group-hover:text-slateGrey/90 transition-colors">
         {description || "See details below"}
       </p>
     </div>

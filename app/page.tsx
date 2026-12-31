@@ -1,64 +1,12 @@
-import Image from "next/image";
 import Link from "next/link";
-import { motion } from "framer-motion";
-import { ChevronDown } from "lucide-react";
+import PricingCard from "./pricing-package";
+import { Origami } from "lucide-react";
 
 export default function HomePage() {
   return (
     <main className="relative">
-      {/* Header */}
-      <nav className="fixed top-0 left-0 right-0 z-50 bg-midnightNavy/90 backdrop-blur-sm border-b border-slateGrey/20">
-        <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
-          <Link
-            className="font-manrope font-bold text-2xl text-warmWhite hover:text-foxOrange transition-colors"
-            href="/"
-          >
-            Foxlune
-          </Link>
-          <div className="hidden md:flex items-center gap-8">
-            <Link
-              href="#services"
-              className="font-medium text-slateGrey hover:text-foxOrange transition-colors"
-            >
-              Services
-            </Link>
-            <Link
-              href="#pricing"
-              className="font-medium text-slateGrey hover:text-foxOrange transition-colors"
-            >
-              Pricing
-            </Link>
-            <Link
-              href="#contact"
-              className="font-medium text-slateGrey hover:text-foxOrange transition-colors"
-            >
-              Contact
-            </Link>
-          </div>
-          <button
-            className="md:hidden text-warmWhite"
-            aria-label="Open menu"
-          >
-            <svg
-              width="24"
-              height="24"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <line x1="3" y1="6" x2="21" y2="6" />
-              <line x1="3" y1="12" x2="21" y2="12" />
-              <line x1="3" y1="18" x2="21" y2="18" />
-            </svg>
-          </button>
-        </div>
-      </nav>
-
       {/* Hero Section */}
-      <section className="relative min-h-screen bg-midnightNavy flex items-center justify-center px-6 py-24">
+      <section className="relative min-h-[calc(100svh-5rem)] bg-midnightNavy flex items-center justify-center px-6 py-24">
         <div className="max-w-7xl mx-auto text-center">
           <div className="inline-block mb-6">
             <svg
@@ -79,25 +27,25 @@ export default function HomePage() {
           <h1 className="font-manrope font-extrabold text-5xl sm:text-6xl lg:text-7xl text-warmWhite leading-tight mb-4">
             "Your Business Deserves a Stronger Digital Presence."
           </h1>
-          <p className="font-inter text-lg text-slateGrey max-w-2xl mx-auto mb-8 leading-relaxed">
+          <p className="font-inter text-lg text-slate-300 max-w-2xl mx-auto mb-8 leading-relaxed">
             "From high-performing websites to strategic digital marketing, Foxlune helps businesses attract customers, build trust and grow online."
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Link
-              href="#contact"
+              href="/contact"
               className="font-manrope font-medium text-warmWhite bg-foxOrange px-6 py-3 rounded-full hover:bg-orange-600 transition-colors"
             >
               Get a Free Consultation
             </Link>
             <Link
-              href="#services"
+              href="/services"
               className="font-manrope font-medium text-foxOrange bg-warmWhite px-6 py-3 rounded-full border border-foxOrange/20 hover:border-foxOrange transition-colors"
             >
               Explore Services
             </Link>
           </div>
           <div className="mt-12 pt-8 border-t border-slateGrey/20">
-            <p className="text-sm text-slateGrey">
+            <p className="text-sm text-slate-300">
               "We don't just build digital experiences — we build business growth."
             </p>
           </div>
@@ -287,13 +235,7 @@ export default function HomePage() {
               <div className="absolute -top-6 -right-6 bg-midnightNavy rounded-full w-32 h-32 opacity-5">
                 {/* Decorative circle */}
               </div>
-              <Image
-                src="/placeholder-fox.svg"
-                alt="Fox illustration"
-                width={400}
-                height={400}
-                className="rounded-2xl object-cover border border-white/10"
-              />
+              <Origami aria-hidden className="mx-auto w-2/3 h-auto text-foxOrange" strokeWidth={1} />
             </div>
           </div>
         </div>
@@ -364,7 +306,7 @@ export default function HomePage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             <PricingCard
               name="Digital Starter"
-              price="₹5,999"
+              price="5,999"
               cycle="monthly"
               features={[
                 "8 social media creatives",
@@ -374,11 +316,11 @@ export default function HomePage() {
                 "Monthly performance report",
               ]}
               ctaText="Get Quotation"
-              ctaHref="#contact"
+              ctaHref="/contact"
             />
             <PricingCard
               name="Business Growth"
-              price="₹9,999"
+              price="9,999"
               cycle="monthly"
               isPopular
               features={[
@@ -391,11 +333,11 @@ export default function HomePage() {
                 "Monthly performance report",
               ]}
               ctaText="Get Quotation"
-              ctaHref="#contact"
+              ctaHref="/contact"
             />
             <PricingCard
               name="Growth Plus"
-              price="₹17,999"
+              price="17,999"
               cycle="monthly"
               features={[
                 "16 social media creatives",
@@ -408,7 +350,7 @@ export default function HomePage() {
                 "Monthly strategy report",
               ]}
               ctaText="Get Quotation"
-              ctaHref="#contact"
+              ctaHref="/contact"
             />
           </div>
           <div className="mt-8 text-center">
@@ -417,7 +359,7 @@ export default function HomePage() {
             </p>
             <PricingCard
               name="Website Development"
-              price="Starting"
+              price="9,999"
               cycle="one-time"
               features={[
                 "Landing page: Starting ₹9,999",
@@ -426,7 +368,7 @@ export default function HomePage() {
                 "E-commerce website: Starting ₹39,999",
               ]}
               ctaText="Request Custom Quote"
-              ctaHref="#contact"
+              ctaHref="/contact"
               isWebsite
             />
           </div>
@@ -439,12 +381,12 @@ export default function HomePage() {
           <h2 className="font-manrope font-bold text-4xl text-warmWhite mb-4">
             Ready to Grow Your Business?
           </h2>
-          <p className="font-inter text-lg text-slateGrey mb-8 max-w-2xl mx-auto">
+          <p className="font-inter text-lg text-slate-300 mb-8 max-w-2xl mx-auto">
             Let's discuss how Foxlune can help your business attract more customers and grow online. Get in touch for a free consultation.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Link
-              href="#contact"
+              href="/contact"
               className="font-manrope font-medium text-warmWhite bg-foxOrange px-6 py-3 rounded-full hover:bg-orange-600 transition-colors"
             >
               Get Free Consultation
@@ -459,107 +401,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Footer */}
-      <footer className="bg-midnightNavy border-t border-slateGrey/20">
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-12 mb-12">
-            <div className="col-span-2 md:col-span-1">
-              <h4 className="font-manrope font-bold text-xl mb-4">Foxlune</h4>
-              <p className="text-slateGrey text-sm leading-relaxed">
-                Digital Thinking. Business Growing. Premium digital marketing and IT solutions for
-                small businesses and startups in Kozhikode, Kerala and beyond.
-              </p>
-            </div>
-            <div>
-              <h5 className="font-manrope font-semibold text-sm mb-4">Services</h5>
-              <ul className="space-y-2 text-sm">
-                <li>
-                  <Link
-                    href="/services/digital-marketing"
-                    className="hover:text-foxOrange transition-colors"
-                  >
-                    Digital Marketing
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    href="/services/web-development"
-                    className="hover:text-foxOrange transition-colors"
-                  >
-                    Web Development
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    href="/services/it-solutions"
-                    className="hover:text-foxOrange transition-colors"
-                  >
-                    IT Solutions
-                  </Link>
-                </li>
-              </ul>
-            </div>
-            <div>
-              <h5 className="font-manrope font-semibold text-sm mb-4">Company</h5>
-              <ul className="space-y-2 text-sm">
-                <li>
-                  <Link href="/about" className="hover:text-foxOrange transition-colors">
-                    About
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/industries" className="hover:text-foxOrange transition-colors">
-                    Industries
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/portfolio" className="hover:text-foxOrange transition-colors">
-                    Portfolio
-                  </Link>
-                </li>
-              </ul>
-            </div>
-            <div>
-              <h5 className="font-manrope font-semibold text-sm mb-4">Contact</h5>
-              <ul className="space-y-2 text-sm">
-                <li>Kozhikode, Kerala, India</li>
-                <li>Email: info@foxlune.example</li>
-                <li>
-                  <a
-                    href="https://wa.me/919876543210"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="hover:text-foxOrange transition-colors"
-                  >
-                    WhatsApp: +91 98765 43210
-                  </a>
-                </li>
-              </ul>
-            </div>
-          </div>
-          <div className="border-t border-slateGrey/20 pt-8 flex flex-col md:flex-row justify-between align-center gap-4">
-            <p className="text-sm">
-              2024 Foxlune Digital Growth & Technology Agency. All rights reserved.
-            </p>
-            <div className="flex gap-3">
-              <Link
-                href="mailto:info@foxlune.example"
-                className="text-sm hover:text-foxOrange transition-colors"
-              >
-                info@foxlune.example
-              </Link>
-              <Link
-                href="https://wa.me/919876543210"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-sm hover:text-foxOrange transition-colors"
-              >
-                WhatsApp
-              </Link>
-            </div>
-          </div>
-        </div>
-      </footer>
     </main>
   );
 }

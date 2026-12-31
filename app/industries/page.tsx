@@ -21,49 +21,49 @@ export default function IndustriesPage() {
             description="Menu websites, online ordering systems, social media marketing for food businesses. We help restaurants attract more diners and build loyalty through strategic digital presence."
             icon="Utensils"
             ctaText="See How We Help"
-            ctaHref="#contact"
+            ctaHref="/contact"
           />
           <IndustryCard
             title="Healthcare & Clinics"
             description="Professional websites, appointment scheduling, local SEO for medical practices. We help clinics attract new patients and build trust in the community."
             icon="Stethoscope"
             ctaText="See How We Help"
-            ctaHref="#contact"
+            ctaHref="/contact"
           />
           <IndustryCard
             title="Education & Training"
             description="Course websites, enrollment marketing, institutional branding. We help educational institutions attract students and grow enrollment."
             icon="BookOpen"
             ctaText="See How We Help"
-            ctaHref="#contact"
+            ctaHref="/contact"
           />
           <IndustryCard
             title="Retail & Shopping"
             description="E-commerce websites, product catalogs, social media management. We help retailers reach more customers and increase sales online."
             icon="ShoppingBag"
             ctaText="See How We Help"
-            ctaHref="#contact"
+            ctaHref="/contact"
           />
           <IndustryCard
             title="Real Estate"
             description="Property listings, virtual tours, lead generation websites. We help real estate professionals connect with serious buyers."
             icon="MapPin"
             ctaText="See How We Help"
-            ctaHref="#contact"
+            ctaHref="/contact"
           />
           <IndustryCard
             title="Professional Services"
             description="Portfolio websites, lead generation, business automation. We help consultants and firms establish credibility and attract premium clients."
             icon="Briefcase"
             ctaText="See How We Help"
-            ctaHref="#contact"
+            ctaHref="/contact"
           />
           <IndustryCard
             title="Startups & Small Business"
             description="Brand identity, MVP websites, growth marketing. We help startups launch quickly and grow sustainably."
             icon="Server"
             ctaText="See How We Help"
-            ctaHref="#contact"
+            ctaHref="/contact"
           />
         </div>
       </div>

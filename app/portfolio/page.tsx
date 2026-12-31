@@ -1,3 +1,4 @@
+import { Monitor } from "lucide-react";
 import Link from "next/link";
 
 export default function PortfolioPage() {
@@ -12,25 +13,6 @@ export default function PortfolioPage() {
           <h2 className="font-manrope font-bold text-4xl text-midnightNavy">
             Selected Projects & Case Studies
           </h2>
-        </div>
-
-        {/* Project Categories */}
-        <div className="mb-12">
-          <div className="flex gap-2 justify-center">
-            <ProjectCategoryTag
-              active
-              category="All"
-            />
-            <ProjectCategoryTag
-              category="Digital Marketing"
-            />
-            <ProjectCategoryTag
-              category="Web Development"
-            />
-            <ProjectCategoryTag
-              category="IT Solutions"
-            />
-          </div>
         </div>
 
         {/* Project Gallery */}
@@ -85,13 +67,13 @@ export default function PortfolioPage() {
           />
         </div>
 
-        {/* View All Projects */}
+        {/* Discuss Your Project */}
         <div className="mt-12 text-center">
           <Link
-            href="/portfolio/all"
+            href="/contact"
             className="font-manrope font-medium text-foxOrange bg-warmWhite px-6 py-3 rounded-full border border-foxOrange/20 hover:border-foxOrange transition-colors"
           >
-            View All Projects
+            Discuss Your Project
           </Link>
         </div>
       </div>
@@ -117,14 +99,8 @@ function ProjectCard({
     <div
       className="bg-white rounded-2xl overflow-hidden hover:shadow-lg hover:transition-shadow duration-300 transform hover:translate-y-[-4]"
     >
-      <div className="relative h-48 w-full bg-slateGrey/10 overflow-hidden">
-        <Image
-          src="/placeholder-project.svg"
-          alt={title}
-          width={800}
-          height={400}
-          className="w-full h-full object-cover"
-        />
+      <div className="relative h-48 w-full bg-midnightNavy overflow-hidden">
+        <Monitor aria-hidden className="mx-auto w-full h-full text-foxOrange p-6" strokeWidth={1} />
         <div
           className="absolute inset-0 bg-black/30 flex items-center justify-center"
         >
@@ -151,22 +127,4 @@ function ProjectCard({
       </div>
     </div>
   );
-}
-
-/* Project Category Tag */
-function ProjectCategoryTag({
-  active,
-  category,
-}: {
-  active?: boolean;
-  category: string;
-}) {
-  const baseClassName =
-    "font-manrope text-sm px-4 py-2 rounded-full border transition-colors";
-  const activeClassName = "bg-foxOrange text-warmWhite";
-  const inactiveClassName = "text-slateGrey border-slateGrey/20 hover:text-foxOrange hover:border-foxOrange";
-
-  const className = active ? activeClassName : inactiveClassName;
-
-  return <button className={baseClassName + " " + className}>{category}</button>;
 }

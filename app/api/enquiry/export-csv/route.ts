@@ -1,10 +1,11 @@
 import { NextResponse } from "next/server";
-import { PrismaClient } from "@prisma/client";
-
-const prisma = new PrismaClient();
+import { database } from "../../../lib/db";
+import { isAdmin, unauthorized } from "../../../lib/admin";
 
 export async function GET() {
+  if (!(await isAdmin())) return unauthorized();
   try {
+    const prisma = database();
     // Fetch all enquiries
     const enquiries = await prisma.enquiry.findMany({
       orderBy: { createdAt: "desc" },
@@ -35,24 +36,28 @@ export async function GET() {
       enquiry.businessName || "",
       enquiry.serviceRequested || "",
       enquiry.budget || "",
-      enquiry.message ? enquiry.message.replace(/,/g, ";") : "",
+      enquiry.message || "",
       enquiry.status,
       enquiry.source,
       enquiry.createdAt.toISOString(),
     ]);
 
-    const csvContent = [header, ...rows.map((row) => row.map((cell) => `"${cell}"`).join(","))].join("\n");
+    const quote = (cell: string) => {
+      const safe = /^\s*[=+@-]/.test(cell) ? "'" + cell : cell;
+      return '"' + safe.replaceAll('"', '""') + '"';
+    };
+    const csvContent = [header, ...rows.map((row) => row.map(quote).join(","))].join("\r\n");
 
     // Set response headers for CSV download
     const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
     return new NextResponse(csvContent, {
       headers: {
+        "Cache-Control": "private, no-store",
         "Content-Type": "text/csv; charset=utf-8",
         "Content-Disposition": `attachment; filename=foxlune-enquiries-${timestamp}.csv`,
       },
     });
-  } catch (error: any) {
-    console.error("CSV export error:", error);
+  } catch {
     return NextResponse.json(
       { error: "Failed to export enquiries" },
       { status: 500 }

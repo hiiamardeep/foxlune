@@ -1,111 +1,58 @@
-import { NextResponse } from "next/server";
-import { PrismaClient } from "@prisma/client";
+import { randomUUID } from "node:crypto";
+import { database } from "../../lib/db";
+import { isAdmin, unauthorized } from "../../lib/admin";
 
-const prisma = new PrismaClient();
-
-// In-memory store for demo purposes (in production, use the database)
-// This prevents duplicate submissions during development
-const submittedEnquiries = new Set();
+export async function GET() {
+  if (!(await isAdmin())) return unauthorized();
+  try {
+    const enquiries = await database().enquiry.findMany({ orderBy: { createdAt: "desc" } });
+    return Response.json({ enquiries }, { headers: { "Cache-Control": "private, no-store" } });
+  } catch {
+    return Response.json({ error: "Failed to fetch enquiries" }, { status: 503 });
+  }
+}
 
 export async function POST(request: Request) {
+  if (!request.headers.get("content-type")?.startsWith("application/json")) {
+    return new Response(null, { status: 415 });
+  }
+  if (Number(request.headers.get("content-length")) > 32768) {
+    return new Response(null, { status: 413 });
+  }
+
+  const body = await request.json().catch(() => null);
+  const field = (value: unknown) => typeof value === "string" ? value.trim() : "";
+  const name = field(body?.name);
+  const email = field(body?.email).toLowerCase();
+  const message = field(body?.message);
+  const phone = field(body?.phone);
+  const businessName = field(body?.businessName);
+  const serviceRequested = field(body?.serviceRequested ?? body?.service);
+  const budget = field(body?.budget);
+
+  if (!name || !message || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
+      name.length > 191 || email.length > 254 || message.length > 5000 ||
+      phone.length > 20 || businessName.length > 191 || serviceRequested.length > 100 ||
+      budget.length > 50) {
+    return Response.json({ error: "Check the enquiry fields" }, { status: 400 });
+  }
+
   try {
-    const body = await request.json();
-    const {
-      name,
-      email,
-      phone,
-      businessName,
-      serviceRequested,
-      budget,
-      message,
-    } = body;
-
-    // Validation
-    if (!name || !email || !message) {
-      return NextResponse.json(
-        { error: "Name, email, and message are required" },
-        { status: 400 }
-      );
-    }
-
-    // Email format validation
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(email)) {
-      return NextResponse.json(
-        { error: "Invalid email address" },
-        { status: 400 }
-      );
-    }
-
-    // Prevent duplicate submissions (same name + email + message within 1 minute)
-    const submissionKey = `${name}|${email}|${message}`;
-    const now = Date.now();
-    // Check if this exact submission was made in the last minute
-    for (const key of submittedEnquiries.keys()) {
-      const [submittedName, submittedEmail, submittedMessage, timestamp] = key.split("|");
-      if (
-        submittedName === name &&
-        submittedEmail === email &&
-        submittedMessage === message &&
-        now - parseInt(timestamp) < 60000
-      ) {
-        return NextResponse.json(
-          { error: "Duplicate submission detected. Please wait before submitting again." },
-          { status: 409 }
-        );
-      }
-    }
-
-    // Generate unique enquiry reference
-    const enquiryReference = `FXL${Date.now().toString(36).toUpperCase()}${Math.random()
-      .toString(36)
-      .substring(2, 8).toUpperCase()}`;
-
-    // Save to database
-    const enquiry = await prisma.enquiry.create({
-      data: {
-        name,
-        email,
-        phone,
-        businessName,
-        serviceRequested,
-        budget,
-        message,
-        status: "New",
-        source: "website",
-        reference: enquiryReference,
-      },
+    const prisma = database();
+    const duplicate = await prisma.enquiry.findFirst({
+      where: { email, name, message, createdAt: { gte: new Date(Date.now() - 60000) } },
+      select: { id: true },
     });
-
-    // Add to in-memory store for duplicate prevention
-    submittedEnquiries.add(`${enquiryReference}|${now}`);
-
-    // TODO: Send email notification via Resend
-    // await resendEnquiryNotification(enquiry);
-
-    return NextResponse.json(
-      {
-        success: true,
-        enquiry,
-        message: "Enquiry submitted successfully",
-        reference: enquiryReference,
-      },
-      { status: 201 }
-    );
-  } catch (error: any) {
-    console.error("Enquiry API error:", error);
-
-    // Handle duplicate error from database
-    if (error.code === "P2003" || error.message?.includes("unique constraint")) {
-      return NextResponse.json(
-        { error: "A similar enquiry has already been submitted. Please contact us directly." },
-        { status: 409 }
-      );
+    if (duplicate) {
+      return Response.json({ error: "Enquiry already received" }, { status: 409 });
     }
 
-    return NextResponse.json(
-      { error: "Failed to submit enquiry. Please try again." },
-      { status: 500 }
-    );
+    const reference = "FXL" + randomUUID().replaceAll("-", "").toUpperCase();
+    await prisma.enquiry.create({
+      data: { name, email, message, phone, businessName, serviceRequested, budget, reference },
+    });
+    return Response.json({ success: true, reference }, { status: 201 });
+  } catch {
+    return Response.json({ error: "Failed to submit enquiry. Please try again." }, { status: 503 });
   }
 }

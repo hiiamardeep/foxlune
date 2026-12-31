@@ -4,7 +4,6 @@ import { useState } from "react";
 import Link from "next/link";
 
 export default function LoginPage() {
-  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -15,13 +14,15 @@ export default function LoginPage() {
     setError(null);
 
     try {
-      // In a real implementation, this would use NextAuth or a custom auth solution
-      // For now, we'll simulate a successful login
-      if (email === "admin@foxlune.example" && password === "admin123") {
-        // Set session - in production, this would use proper auth
-        window.location.href = "/dashboard";
+      const result = await fetch("/api/session", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password }),
+      });
+      if (result.ok) {
+        window.location.replace("/dashboard");
       } else {
-        setError("Invalid email or password");
+        setError("Invalid password");
         setIsLoading(false);
       }
     } catch (err) {
@@ -46,20 +47,10 @@ export default function LoginPage() {
 
         <form onSubmit={handleLogin} className="space-y-6">
           <div>
-            <label className="font-manrope font-medium text-sm text-slateGrey mb-2">Email</label>
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-              className="w-full px-4 py-3 rounded-lg border border-slateGrey/20 placeholder-slateGrey/40 focus:outline-none focus:border-foxOrange transition-colors"
-              placeholder="admin@foxlune.example"
-            />
-          </div>
-          <div>
             <label className="font-manrope font-medium text-sm text-slateGrey mb-2">Password</label>
             <input
               type="password"
+              autoComplete="current-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required

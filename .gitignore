@@ -11,17 +11,15 @@ package-lock.lock*
 
 # Prisma
 .prisma/
-env*.*
 
 # Environment variables
-.env.local
-.env.*.local
-.env.development.local
-.env.test.local
-.env.production.local
+.env
+.env.*
+!.env.example
 
 # Database
 *.sql
+!prisma/migrations/**/*.sql
 supabase/
 
 # Vercel
@@ -37,5 +35,5 @@ supabase/
 # prisma
 @prisma/
 
-# Git
-.gitignore
+*.tsbuildinfo
+next-env.d.ts

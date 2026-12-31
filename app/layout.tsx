@@ -1,10 +1,8 @@
 import "./globals.css";
-import { Inter } from "next/font/google";
+import "@fontsource-variable/inter/index.css";
+import "@fontsource-variable/manrope/index.css";
 import { ReactNode } from "react";
-//
 import Link from "next/link";
-
-const inter = Inter({ subsets: ["latin"] });
 
 export const metadata = {
   title: "Foxlune - Digital Growth & Technology Agency",
@@ -18,68 +16,48 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body className={inter.className}>
+      <body className="font-inter text-midnightNavy">
         <nav className="fixed top-0 left-0 right-0 z-50 bg-midnightNavy/90 backdrop-blur-sm border-b border-slateGrey/20">
-          <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between">
             <Link
               className="font-manrope font-bold text-2xl text-warmWhite hover:text-foxOrange transition-colors"
               href="/"
             >
               Foxlune
             </Link>
-            <div className="hidden md:flex items-center gap-8">
+            <div className="flex items-center gap-3 sm:gap-8 text-sm sm:text-base">
               <Link
-                href="#services"
-                className="font-medium text-slateGrey hover:text-foxOrange transition-colors"
+                href="/services"
+                className="font-medium text-slate-200 hover:text-foxOrange transition-colors"
               >
                 Services
               </Link>
               <Link
-                href="#pricing"
-                className="font-medium text-slateGrey hover:text-foxOrange transition-colors"
+                href="/pricing"
+                className="font-medium text-slate-200 hover:text-foxOrange transition-colors"
               >
                 Pricing
               </Link>
               <Link
-                href="#contact"
-                className="font-medium text-slateGrey hover:text-foxOrange transition-colors"
+                href="/contact"
+                className="font-medium text-slate-200 hover:text-foxOrange transition-colors"
               >
                 Contact
               </Link>
             </div>
-            <button
-              className="md:hidden text-warmWhite"
-              aria-label="Open menu"
-            >
-              <svg
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="w-6 h-6"
-              >
-                <line x1="3" y1="6" x2="21" y2="6" />
-                <line x1="3" y1="12" x2="21" y2="12" />
-                <line x1="3" y1="18" x2="21" y2="18" />
-              </svg>
-            </button>
           </div>
         </nav>
 
-        <main className="mt-20 min-h-screen">
+        <div className="pt-20 min-h-screen">
           {children}
-        </main>
+        </div>
 
-        <footer className="bg-midnightNavy color-warmWhite py-12">
+        <footer className="bg-midnightNavy text-warmWhite py-12">
           <div className="max-w-7xl mx-auto px-6">
             <div className="grid grid-cols-1 md:grid-cols-4 gap-12 mb-12">
-              <div className="col-span-2 md:col-span-1">
+              <div className="md:col-span-1">
                 <h4 className="font-manrope font-bold text-xl mb-4">Foxlune</h4>
-                <p className="text-slateGrey text-sm leading-relaxed">
+                <p className="text-slate-300 text-sm leading-relaxed">
                   Digital Thinking. Business Growing. Premium digital marketing and IT solutions for
                   small businesses and startups in Kozhikode, Kerala and beyond.
                 </p>
@@ -137,31 +115,14 @@ export default function RootLayout({
                 <h5 className="font-manrope font-semibold text-sm mb-4">Contact</h5>
                 <ul className="space-y-2 text-sm">
                   <li>Kozhikode, Kerala, India</li>
-                  <li>Email: info@foxlune.example</li>
-                  <li>WhatsApp: +91 98765 43210</li>
+                  <li><Link href="/contact" className="hover:text-foxOrange">Contact us</Link></li>
                 </ul>
               </div>
             </div>
             <div className="border-t border-slateGrey/20 pt-8 flex flex-col md:flex-row justify-between align-center gap-4">
               <p className="text-sm">
-                2024 Foxlune Digital Growth & Technology Agency. All rights reserved.
+                © Foxlune Digital Growth & Technology Agency. All rights reserved.
               </p>
-              <div className="flex gap-3">
-                <Link
-                  href="mailto:info@foxlune.example"
-                  className="text-sm hover:text-foxOrange transition-colors"
-                >
-                  info@foxlune.example
-                </Link>
-                <Link
-                  href="https://wa.me/919876543210"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-sm hover:text-foxOrange transition-colors"
-                >
-                  WhatsApp
-                </Link>
-              </div>
             </div>
           </div>
         </footer>

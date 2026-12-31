@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 
 export default function ContactPage() {
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">(
@@ -13,11 +12,11 @@ export default function ContactPage() {
     phone: "",
     businessName: "",
     service: "digital-marketing",
-    budget: "",
+    budget: "not-sure",
     message: "",
   });
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
     setFormData({ ...formData, [name]: value });
   };
@@ -43,10 +42,9 @@ export default function ContactPage() {
 
       if (!response.ok) {
         const errorData = await response.json();
-        throw new Error(errorData.message || "Failed to submit enquiry");
+        throw new Error(errorData.error || "Failed to submit enquiry");
       }
 
-      const data = await response.json();
       setStatus("success");
 
       // Reset form after a short delay
@@ -57,7 +55,7 @@ export default function ContactPage() {
           phone: "",
           businessName: "",
           service: "digital-marketing",
-          budget: "",
+          budget: "not-sure",
           message: "",
         });
         setStatus("idle");
@@ -86,24 +84,6 @@ export default function ContactPage() {
           </h2>
         </div>
 
-        {/* Status Message */}
-        {status === "success" && (
-          <div className="bg-success/10 border border-success/20 rounded-2xl p-6 mb-8 text-center">
-            <p className="text-success text-sm font-medium">
-              Thank you! Your enquiry has been submitted successfully. We'll get back to you
-              within 24 hours.
-            </p>
-          </div>
-        )}
-
-        {status === "error" && (
-          <div className="bg-error/10 border border-error/20 rounded-2xl p-6 mb-8 text-center">
-            <p className="text-error text-sm font-medium">
-              There was an error submitting your enquiry. Please try again or email us directly.
-            </p>
-          </div>
-        )}
-
         {/* Contact Form */}
         <form onSubmit={handleSubmit} className="bg-white rounded-2xl p-8 mb-16">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-6">
@@ -113,7 +93,7 @@ export default function ContactPage() {
               </label>
               <input
                 type="text"
-                name="name"
+                name="name" maxLength={191}
                 value={formData.name}
                 onChange={handleChange}
                 required
@@ -127,7 +107,7 @@ export default function ContactPage() {
               </label>
               <input
                 type="email"
-                name="email"
+                name="email" maxLength={254}
                 value={formData.email}
                 onChange={handleChange}
                 required
@@ -141,7 +121,7 @@ export default function ContactPage() {
               </label>
               <input
                 type="tel"
-                name="phone"
+                name="phone" maxLength={20}
                 value={formData.phone}
                 onChange={handleChange}
                 className="w-full px-4 py-3 rounded-lg border border-slateGrey/20 placeholder-slateGrey/40 focus:outline-none focus:border-foxOrange transition-colors"
@@ -157,7 +137,7 @@ export default function ContactPage() {
               </label>
               <input
                 type="text"
-                name="businessName"
+                name="businessName" maxLength={191}
                 value={formData.businessName}
                 onChange={handleChange}
                 className="w-full px-4 py-3 rounded-lg border border-slateGrey/20 placeholder-slateGrey/40 focus:outline-none focus:border-foxOrange transition-colors"
@@ -205,7 +185,7 @@ export default function ContactPage() {
               Project Description
             </label>
             <textarea
-              name="message"
+              name="message" maxLength={5000}
               rows={4}
               value={formData.message}
               onChange={handleChange}
@@ -217,12 +197,30 @@ export default function ContactPage() {
 
           <button
             type="submit"
-            disabled={status === "submitting"}
+            disabled={status === "submitting" || status === "success"}
             className="w-full font-manrope font-medium text-warmWhite bg-foxOrange py-3 rounded-full hover:bg-orange-600 transition-colors disabled:opacity-50"
           >
             {status === "submitting" ? "Submitting..." : "Submit Enquiry"}
           </button>
         </form>
+
+        {/* Status Message */}
+        {status === "success" && (
+          <div role="status" className="bg-success/10 border border-success/20 rounded-2xl p-6 mb-8 text-center">
+            <p className="text-success text-sm font-medium">
+              Thank you! Your enquiry has been submitted successfully. We'll get back to you
+              within 24 hours.
+            </p>
+          </div>
+        )}
+
+        {status === "error" && (
+          <div role="alert" className="bg-error/10 border border-error/20 rounded-2xl p-6 mb-8 text-center">
+            <p className="text-error text-sm font-medium">
+              There was an error submitting your enquiry. Please try again.
+            </p>
+          </div>
+        )}
 
         {/* Contact Details */}
         <div className="mt-16 pt-8 border-t border-slateGrey/20">
@@ -238,36 +236,6 @@ export default function ContactPage() {
                 Foxlune Digital Growth & Technology Agency
                 <br />
                 Kozhikode, Kerala, India
-              </p>
-            </div>
-            <div>
-              <h4 className="font-manrope font-semibold text-lg text-midnightNavy mb-4">
-                Email
-              </h4>
-              <a
-                href="mailto:info@foxlune.example"
-                className="text-sm text-foxOrange hover:text-orange-600 transition-colors"
-              >
-                info@foxlune.example
-              </a>
-              <p className="text-xs text-slateGrey/60 mt-2">
-                Preferred for initial enquiries
-              </p>
-            </div>
-            <div>
-              <h4 className="font-manrope font-semibold text-lg text-midnightNavy mb-4">
-                WhatsApp
-              </h4>
-              <a
-                href="https://wa.me/919876543210"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-sm text-foxOrange hover:text-orange-600 transition-colors"
-              >
-                +91 98765 43210
-              </a>
-              <p className="text-xs text-slateGrey/60 mt-2">
-                Quick response for urgent queries
               </p>
             </div>
           </div>

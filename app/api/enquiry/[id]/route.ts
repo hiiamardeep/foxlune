@@ -1,14 +1,15 @@
 import { NextResponse } from "next/server";
-import { PrismaClient } from "@prisma/client";
-
-const prisma = new PrismaClient();
+import { database } from "../../../lib/db";
+import { isAdmin, unauthorized } from "../../../lib/admin";
 
 export async function PATCH(
   request: Request,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
+  if (!(await isAdmin())) return unauthorized();
   try {
-    const { status } = await request.json();
+    const prisma = database();
+    const status = (await request.json().catch(() => null))?.status;
 
     if (!status) {
       return NextResponse.json(
@@ -36,7 +37,7 @@ export async function PATCH(
     }
 
     const enquiry = await prisma.enquiry.update({
-      where: { id: params.id },
+      where: { id: (await params).id },
       data: { status },
     });
 
@@ -45,8 +46,7 @@ export async function PATCH(
       enquiry,
       message: "Enquiry status updated successfully",
     });
-  } catch (error: any) {
-    console.error("Enquiry status update error:", error);
+  } catch {
     return NextResponse.json(
       { error: "Failed to update enquiry status" },
       { status: 500 }
