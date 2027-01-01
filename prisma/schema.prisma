@@ -143,6 +143,17 @@ model DailyTraffic {
   @@id([day, path])
 }
 
+// Pending requests are removed on review. A request is never a grant.
+model PortalRequest {
+  id        String   @id @default(uuid())
+  email     String   @unique @db.VarChar(254)
+  name      String   @db.VarChar(191)
+  project   String   @db.VarChar(160)
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}
+
 // Only a digest of the project-specific, revocable invitation is stored.
 model ClientAccess {
   enquiryId String   @id

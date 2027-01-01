@@ -1,4 +1,4 @@
-import type { Enquiry, EnquiryActivity, EnquiryAlert } from "@prisma/client";
+import type { Enquiry, EnquiryActivity, EnquiryAlert, PortalRequest } from "@prisma/client";
 
 export const stages = ["New", "Contacted", "Interested", "Proposal Sent", "Negotiation", "Won", "Lost"];
 export const projects = ["Planned", "In progress", "In review", "Delivered", "On hold"];
@@ -8,6 +8,7 @@ type Wire<T> = {
   [K in keyof T]: T[K] extends Date | null ? (null extends T[K] ? string | null : string) : T[K];
 };
 export type Lead = Wire<Enquiry> & { alert: Wire<EnquiryAlert> | null };
+export type AccessRequest = Wire<PortalRequest>;
 export type Detail = Lead & { activity: Wire<EnquiryActivity>[] };
 
 export const money = (amount: number) => "₹" + amount.toLocaleString("en-IN");

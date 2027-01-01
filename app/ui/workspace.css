@@ -15,7 +15,9 @@ body:has(.workspace dialog[open]) {overflow:hidden}
   & small {font-size:12px}
   & button {font-weight:550;transition:color .16s,background .16s}
   & button:disabled {cursor:default;opacity:.52}
-  & :is(input,textarea,select) {border:1px solid #d7dde6;border-radius:9px;padding:10px 12px;min-width:0;max-width:100%;width:100%;background:#fff;font-size:14px;line-height:1.4;color:var(--text);font-weight:400;min-height:43px}
+  & :is(input,textarea,select,.dropdown-trigger) {border:1px solid #d7dde6;border-radius:9px;padding:10px 12px;min-width:0;max-width:100%;width:100%;background:#fff;font-size:14px;line-height:1.4;color:var(--text);font-weight:400;min-height:43px}
+  & .dropdown {display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:7px}
+  & .dropdown-error {color:#b33327;margin:0}
   & :is(input,textarea,select):focus {outline:0;box-shadow:0 0 0 3px #ff77261a;border-color:#f47b38}
   & label {font-size:13px;display:grid;gap:7px;font-weight:600;min-width:0}
   & label :is(input,select,textarea) {display:block}
@@ -84,8 +86,9 @@ body:has(.workspace dialog[open]) {overflow:hidden}
 .desk .inbox-head {padding:22px 24px}
 .desk .inbox-head h2 span {padding:3px 8px;background:#edf1f6;border-radius:7px;letter-spacing:0;font:600 12px "Inter Variable",sans-serif;color:#52637b}
 .table-controls>div {position:relative}
-.table-controls>div svg {position:absolute;top:50%;left:11px;transform:translateY(-50%);width:16px;color:#637185;pointer-events:none}
-.desk .table-controls :is(input,select) {padding:8px 10px 8px 34px;font-size:13px;min-height:38px;width:auto}
+.table-controls>div>svg {position:absolute;top:50%;left:11px;transform:translateY(-50%);width:16px;color:var(--secondary);pointer-events:none}
+.desk .table-controls :is(input,select,.dropdown-trigger) {padding:8px 10px 8px 34px;font-size:13px;min-height:38px;width:auto}
+.desk .table-controls .dropdown {min-width:158px}
 .desk .table-controls .search-box input {width:clamp(178px,17vw,310px)}
 .desk .lead-grid {display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1.45fr) minmax(100px,1fr) minmax(100px,1fr) minmax(78px,.7fr) 16px;align-items:center;gap:14px;padding:16px 24px;width:100%;border-block-start:1px solid #ebedf3;text-align:left;font-size:13px;font-weight:500;overflow-wrap:anywhere}
 .desk .col-labels {background:#f8f9fc;color:#66768c;font-size:12px;font-weight:600;padding-block:12px}
@@ -186,7 +189,7 @@ body:has(.workspace dialog[open]) {overflow:hidden}
   .desk .inbox-head {padding:18px}
   .desk .table-controls {width:100%}
   .desk .table-controls .search-box {flex:1}
-  .desk .table-controls :is(select,.search-box input) {width:100%}
+  .desk .table-controls :is(select,.dropdown-trigger,.search-box input) {width:100%}
   .desk .lead-grid {grid-template-columns:minmax(0,1.3fr) minmax(0,1.15fr) 112px 112px 14px}
   .desk .row-amount,.desk .col-labels span:nth-child(5) {display:none}
   .settings,.insights {grid-template-columns:minmax(0,1fr)}
@@ -215,11 +218,12 @@ body:has(.workspace dialog[open]) {overflow:hidden}
   .desk .inbox-head {gap:14px;padding:16px}
   .desk .table-controls {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
   .desk .table-controls .search-box {grid-column:span 2}
-  .desk .table-controls select {font-size:12px;padding-right:4px;padding-left:27px}
-  .desk .table-controls svg {left:7px;width:14px}
+  .desk .table-controls .dropdown {min-width:0}
+  .desk .table-controls :is(select,.dropdown-trigger) {font-size:12px;padding-right:6px;padding-left:27px;gap:3px}
+  .desk .table-controls>div>svg {left:7px;width:14px}
   .desk .table-controls .search-box input {padding-left:28px;font-size:16px}
   .desk dialog {padding-inline:18px}
-  .workspace label :is(input,select,textarea) {font-size:16px}
+  .workspace label :is(input,select,textarea),.workspace .dropdown :is(select,.dropdown-trigger) {font-size:16px}
   .desk .settings .block,.desk .insights .block {padding:18px}
   .report-row {font-size:12px;gap:6px}
   .desk .account-form .crm-btn {white-space:normal}
@@ -236,7 +240,7 @@ body:has(.workspace dialog[open]) {overflow:hidden}
 
 .traffic-head,.traffic-counts,.traffic-axis {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .traffic-head {margin-top:12px}
-.desk .traffic-head select {width:auto;font-size:13px}
+.desk .traffic-head :is(select,.dropdown-trigger) {width:auto;font-size:13px}
 .traffic-counts strong {display:block;font:800 clamp(20px,2vw,28px) var(--heading);letter-spacing:-.04em;margin-top:4px}
 .traffic-chart {display:flex;gap:1.5%;height:144px;margin:20px 0 8px;border-bottom:1px solid var(--edge)}
 .traffic-chart div {flex:1;display:flex;flex-direction:column-reverse;align-items:center;min-width:0;gap:4px}

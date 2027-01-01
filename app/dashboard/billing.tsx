@@ -1,5 +1,7 @@
+import { Dropdown } from "../ui/dropdown";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
-import { Copy, FileText, Link2, Plus, Trash2, ChevronRight, ReceiptText } from "lucide-react";
+import { CopyLink } from "./portal-requests";
+import { FileText, Link2, Plus, Trash2, ChevronRight, ReceiptText } from "lucide-react";
 import { type Lead, serviceName, stamp } from "../lib/crm";
 import {
   amount,
@@ -19,6 +21,7 @@ import { request } from "./client";
 type Panel = { show: "create"; kind: Kind } | { show: "view" | "edit"; id: string };
 const label = (lead: Lead) =>
   [lead.businessName, lead.name, lead.email, lead.reference.slice(-8)].filter(Boolean).join(" · ");
+const clientOption = (lead: Lead) => ({ value: lead.id, label: label(lead) });
 const types: Kind[] = ["Quote", "Invoice"];
 export function Billing({
   leads,
@@ -117,28 +120,21 @@ export function Billing({
           </div>
         </div>
         <div className="bill-filters">
-          <label>
-            Enquiry or client
-            <select value={filter} onChange={(e) => setFilter(e.target.value)}>
-              <option value="">All enquiries and clients</option>
-              {leads.map((l) => (
-                <option key={l.id} value={l.id}>
-                  {label(l)}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label>
-            Document type
-            <select value={kind} onChange={(e) => setKind(e.target.value)}>
-              <option value="All">All documents</option>
-              {types.map((k) => (
-                <option key={k} value={k}>
-                  {k === "Quote" ? "Quotations" : "Invoices"}
-                </option>
-              ))}
-            </select>
-          </label>
+          <Dropdown
+            label="Enquiry or client"
+            value={filter}
+            onChange={setFilter}
+            options={[{ value: "", label: "All enquiries and clients" }, ...leads.map(clientOption)]}
+          />
+          <Dropdown
+            label="Document type"
+            value={kind}
+            onChange={setKind}
+            options={[
+              { value: "All", label: "All documents" },
+              ...types.map((k) => ({ value: k, label: k === "Quote" ? "Quotations" : "Invoices" })),
+            ]}
+          />
         </div>
         {selected ? (
           <Access
@@ -386,30 +382,7 @@ function Access({ lead, expires, reload }: { lead: Lead; expires?: string; reloa
           </button>
         )}
       </div>
-      {link && (
-        <div className="copy-link">
-          <input
-            readOnly
-            value={link}
-            aria-label="Private portal link"
-            onFocus={(e) => e.currentTarget.select()}
-          />
-          <button
-            className="crm-btn"
-            onClick={async () => {
-              try {
-                await navigator.clipboard.writeText(link);
-                setNotice("Link copied.");
-              } catch {
-                setNotice("Select the link and copy it manually.");
-              }
-            }}
-          >
-            <Copy />
-            Copy
-          </button>
-        </div>
-      )}
+      {link && <CopyLink key={link} link={link} />}
       {notice && <p role="status">{notice}</p>}
     </section>
   );
@@ -463,17 +436,15 @@ function Editor({
   }
   return (
     <form className="lead-form" onSubmit={save}>
-      <label>
-        Enquiry or client
-        <select value={client} disabled={!!doc} required onChange={(e) => setClient(e.target.value)}>
-          <option value="">Select an enquiry</option>
-          {leads.map((l) => (
-            <option key={l.id} value={l.id}>
-              {label(l)}
-            </option>
-          ))}
-        </select>
-      </label>
+      <Dropdown
+        label="Enquiry or client"
+        value={client}
+        disabled={!!doc}
+        required
+        placeholder="Select an enquiry"
+        onChange={setClient}
+        options={leads.map(clientOption)}
+      />
       <label>
         Title
         <input

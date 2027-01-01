@@ -1,3 +1,4 @@
+import { Dropdown } from "../ui/dropdown";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { ChevronLeft, ChevronRight, Plus, Trash2 } from "lucide-react";
 import { type Lead, ist, stamp, closed, serviceName } from "../lib/crm";
@@ -262,17 +263,15 @@ function MeetingEditor({
             defaultValue={current?.minutes ?? 30}
           />
         </label>
-        <label>
-          Client or lead
-          <select name="enquiryId" defaultValue={current?.enquiryId ?? ""}>
-            <option value="">No client</option>
-            {leads.map((l) => (
-              <option key={l.id} value={l.id}>
-                {label(l)} · {l.email}
-              </option>
-            ))}
-          </select>
-        </label>
+        <Dropdown
+          label="Client or lead"
+          name="enquiryId"
+          defaultValue={current?.enquiryId ?? ""}
+          options={[
+            { value: "", label: "No client" },
+            ...leads.map((l) => ({ value: l.id, label: label(l) + " · " + l.email })),
+          ]}
+        />
         <label>
           Location or meeting link
           <input name="location" maxLength={400} defaultValue={current?.location} />

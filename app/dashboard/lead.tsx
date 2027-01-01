@@ -1,3 +1,4 @@
+import { Dropdown } from "../ui/dropdown";
 import { useState, useRef, useEffect, type ReactNode, type FormEvent } from "react";
 import { Mail, Phone, X, MessageSquare, CircleCheck, CalendarClock, ArrowRight, Clock3 } from "lucide-react";
 import {
@@ -97,14 +98,7 @@ export function NewLead({ onClose, onSave }: Props) {
             Budget
             <input name="budget" placeholder="₹" maxLength={50} />
           </label>
-          <label>
-            Source
-            <select name="source">
-              {sources.map((o) => (
-                <option key={o}>{o}</option>
-              ))}
-            </select>
-          </label>
+          <Dropdown label="Source" name="source" options={sources} />
         </div>
         <label>
           Enquiry brief
@@ -257,14 +251,15 @@ function EditLead({
       </section>
       <form className="lead-form" onSubmit={submit} onChange={dirty}>
         <div className="row-pair">
-          <label>
-            Stage
-            <select value={stage} onChange={(e) => setStage(e.target.value)}>
-              {stages.map((s) => (
-                <option key={s}>{s}</option>
-              ))}
-            </select>
-          </label>
+          <Dropdown
+            label="Stage"
+            value={stage}
+            options={stages}
+            onChange={(next) => {
+              setStage(next);
+              dirty();
+            }}
+          />
           <label>
             Deal value (₹)
             <input
@@ -302,14 +297,13 @@ function EditLead({
               />
             </label>
             <div className="row-pair">
-              <label>
-                Project stage
-                <select name="projectStage" defaultValue={lead.projectStage ?? projects[0]}>
-                  {projects.map((s) => (
-                    <option key={s}>{s}</option>
-                  ))}
-                </select>
-              </label>
+              <Dropdown
+                label="Project stage"
+                name="projectStage"
+                defaultValue={lead.projectStage ?? projects[0]}
+                options={projects}
+                onChange={dirty}
+              />
               <label>
                 Target date
                 <input name="targetDate" type="date" defaultValue={lead.targetDate?.slice(0, 10)} />

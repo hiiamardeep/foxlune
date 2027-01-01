@@ -1,3 +1,4 @@
+import { Dropdown } from "../../ui/dropdown";
 import { useState, type ReactNode, type FormEvent } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { imagePath, type Edition, type Catalogue } from "../../lib/catalogue";
@@ -147,16 +148,12 @@ export function Editor({ edition, selection, title, onClose, onSave }: Props) {
   }
   function dropdown(label: string, value: string, set: (s: string) => void, options: string[][]) {
     return (
-      <label>
-        {label}
-        <select value={value} onChange={(e) => change(() => set(e.target.value))}>
-          {options.map(([id, name]) => (
-            <option value={id} key={id}>
-              {name}
-            </option>
-          ))}
-        </select>
-      </label>
+      <Dropdown
+        label={label}
+        value={value}
+        onChange={(next) => change(() => set(next))}
+        options={options.map(([id, name]) => ({ value: id, label: name }))}
+      />
     );
   }
   function service(value: string, set: (s: string) => void) {

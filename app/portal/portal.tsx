@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState, useRef, useCallback, type FormEvent } from "react";
-import { ArrowRight, LockKeyhole, LogOut, RefreshCw, FileText, Check } from "lucide-react";
+import { ArrowRight, LockKeyhole, LogOut, RefreshCw, FileText, Check, KeyRound } from "lucide-react";
 import { Brand } from "../ui/brand";
 import { DocumentView } from "../ui/bill";
 import { type Bill, type PortalData, billNumber, state } from "../lib/billing";
@@ -19,7 +19,69 @@ async function api(path: string, method = "GET", body?: object) {
   return result;
 }
 
+function RequestAccess({ back }: { back: () => void }) {
+  const [busy, setBusy] = useState(false);
+  const [sent, setSent] = useState(false);
+  const [error, setError] = useState("");
+  async function submit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (busy || sent) return;
+    setBusy(true);
+    setError("");
+    try {
+      await api("/requests", "POST", Object.fromEntries(new FormData(e.currentTarget)));
+      setSent(true);
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <form className="block" onSubmit={submit}>
+      <span>{sent ? <Check /> : <KeyRound />}</span>
+      {sent ? (
+        <>
+          <h1>Request received</h1>
+          <p role="status">
+            Foxlune will review your request. If approved, your contact will share a private link with you.
+          </p>
+        </>
+      ) : (
+        <>
+          <h1>Request access</h1>
+          <p>Use the email address from your enquiry so Foxlune can match you to your project.</p>
+          <label>
+            Full name
+            <input name="name" autoComplete="name" required maxLength={191} />
+          </label>
+          <label>
+            Email address
+            <input name="email" type="email" autoComplete="email" required maxLength={254} />
+          </label>
+          <label>
+            Business or project (optional)
+            <input name="project" maxLength={160} />
+          </label>
+          {error && (
+            <p className="crm-error" role="alert">
+              {error}
+            </p>
+          )}
+          <button className="crm-btn primary" disabled={busy}>
+            {busy ? "Sending…" : "Send request"} <ArrowRight />
+          </button>
+        </>
+      )}
+      <button type="button" className={sent ? "crm-btn primary" : "crm-link"} disabled={busy} onClick={back}>
+        Back to portal
+      </button>
+    </form>
+  );
+}
+
 export function Portal() {
+  const [requesting, setRequesting] = useState(false);
   const [data, setData] = useState<PortalData>();
   const [busy, setBusy] = useState(true);
   const [error, setError] = useState("");
@@ -32,6 +94,7 @@ export function Portal() {
     setError("");
     try {
       if (token !== undefined) {
+        setRequesting(false);
         setData(undefined);
         setMessage("");
         await api("/session", "POST", { token });
@@ -136,36 +199,55 @@ export function Portal() {
       </header>
       {!data ? (
         <div className="portal-entry">
-          <form className="block" onSubmit={enter}>
-            <span>
-              <LockKeyhole />
-            </span>
-            <h1>Client portal</h1>
-            <p>
-              Use the private link from Foxlune to see your project, review quotations and download invoices.
-            </p>
-            {error && (
-              <p role="alert" className="crm-error">
-                {error}
+          {requesting ? (
+            <RequestAccess back={() => setRequesting(false)} />
+          ) : (
+            <form className="block" onSubmit={enter}>
+              <span>
+                <LockKeyhole />
+              </span>
+              <h1>Client portal</h1>
+              <p>
+                Use the private link from Foxlune to see your project, review quotations and download
+                invoices.
               </p>
-            )}
-            <label>
-              Portal link or access code
-              <input
-                value={key}
-                onChange={(e) => setKey(e.target.value)}
-                autoComplete="off"
-                type="password"
-                required
-                placeholder="Paste your private link"
-              />
-            </label>
-            <button className="crm-btn primary" disabled={busy}>
-              {busy ? "Opening…" : "Open portal"}
-              <ArrowRight />
-            </button>
-            <small>Need access? Ask your Foxlune contact for a new link.</small>
-          </form>
+              {error && (
+                <p role="alert" className="crm-error">
+                  {error}
+                </p>
+              )}
+              <label>
+                Portal link or access code
+                <input
+                  value={key}
+                  onChange={(e) => setKey(e.target.value)}
+                  autoComplete="off"
+                  type="password"
+                  required
+                  placeholder="Paste your private link"
+                />
+              </label>
+              <button className="crm-btn primary" disabled={busy}>
+                {busy ? "Opening…" : "Open portal"}
+                <ArrowRight />
+              </button>
+              <div className="request-invite">
+                Need access?
+                <button
+                  type="button"
+                  className="crm-link"
+                  disabled={busy}
+                  onClick={() => {
+                    setKey("");
+                    setError("");
+                    setRequesting(true);
+                  }}
+                >
+                  Request a private link <ArrowRight />
+                </button>
+              </div>
+            </form>
+          )}
         </div>
       ) : (
         <div className="portal-body">

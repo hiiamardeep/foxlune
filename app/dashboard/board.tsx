@@ -1,3 +1,4 @@
+import { Dropdown } from "../ui/dropdown";
 import { useState } from "react";
 import { GripVertical, CalendarDays } from "lucide-react";
 import { type Lead, money, projects, serviceName, stages, stamp } from "../lib/crm";
@@ -118,16 +119,14 @@ export function Board({ leads, delivery, open, saved }: Props) {
                         </small>
                       )}
                     </button>
-                    <select
-                      aria-label={"Move " + title}
+                    <Dropdown
+                      label={"Move " + title}
+                      hideLabel
                       value={name}
                       disabled={!!busy}
-                      onChange={(e) => void move(l, e.target.value)}
-                    >
-                      {lanes.map((s) => (
-                        <option key={s}>{s}</option>
-                      ))}
-                    </select>
+                      onChange={(next) => void move(l, next)}
+                      options={lanes}
+                    />
                   </article>
                 );
               })}

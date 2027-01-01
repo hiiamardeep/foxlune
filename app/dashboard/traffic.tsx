@@ -1,3 +1,4 @@
+import { Dropdown } from "../ui/dropdown";
 import { useEffect, useState } from "react";
 import { ChartNoAxesCombined, Globe } from "lucide-react";
 import { ist, type Lead } from "../lib/crm";
@@ -57,14 +58,16 @@ export function Traffic({ leads, now }: { leads: Lead[]; now: number }) {
         <h2>
           <Globe /> Website activity
         </h2>
-        <select
-          aria-label="Website activity period"
-          value={range}
-          onChange={(e) => setRange(Number(e.target.value))}
-        >
-          <option value={7}>Last 7 days</option>
-          <option value={30}>Last 30 days</option>
-        </select>
+        <Dropdown
+          label="Website activity period"
+          hideLabel
+          value={String(range)}
+          onChange={(next) => setRange(Number(next))}
+          options={[
+            { value: "7", label: "Last 7 days" },
+            { value: "30", label: "Last 30 days" },
+          ]}
+        />
       </div>
       <div className="insights">
         <section className="block">

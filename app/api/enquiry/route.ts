@@ -8,13 +8,14 @@ import { sources } from "../../lib/crm";
 async function getHandler() {
   if (!(await isAdmin())) return unauthorized();
   try {
-    const enquiries = await database().enquiry.findMany({
-      orderBy: { createdAt: "desc" },
-      include: { alert: true },
-    });
+    const db = database();
+    const [enquiries, portalRequests] = await Promise.all([
+      db.enquiry.findMany({ orderBy: { createdAt: "desc" }, include: { alert: true } }),
+      db.portalRequest.findMany({ orderBy: { createdAt: "asc" } }),
+    ]);
     processAlerts();
     return Response.json(
-      { enquiries, emailEnabled: emailEnabled() },
+      { enquiries, portalRequests, emailEnabled: emailEnabled() },
       { headers: { "Cache-Control": "private, no-store" } },
     );
   } catch {

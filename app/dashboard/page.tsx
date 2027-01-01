@@ -1,8 +1,10 @@
 "use client";
 
+import { Dropdown } from "../ui/dropdown";
 import { useEffect, useRef, useState, useCallback } from "react";
 import {
   Bell,
+  KeyRound,
   Columns3,
   FolderKanban,
   CalendarDays,
@@ -32,8 +34,20 @@ import { Board } from "./board";
 import { Calendar } from "./calendar";
 import { Documents, Financials, Finder } from "./insights";
 import { Billing } from "./billing";
+import { PortalRequests } from "./portal-requests";
 import { Brand } from "../ui/brand";
-import { type Lead, stages, projects, closed, serviceName, ist, stamp, due, money } from "../lib/crm";
+import {
+  type AccessRequest,
+  type Lead,
+  stages,
+  projects,
+  closed,
+  serviceName,
+  ist,
+  stamp,
+  due,
+  money,
+} from "../lib/crm";
 import { request } from "./client";
 import { Stats, Settings, Reports } from "./overview";
 import { LeadDetails, NewLead, Drawer } from "./lead";
@@ -46,6 +60,7 @@ const sections = [
   { label: "Projects", icon: FolderKanban },
   { label: "Calendar", icon: CalendarDays },
   { label: "Billing", icon: ReceiptText },
+  { label: "Portal requests", icon: KeyRound },
   { label: "Reports", icon: ChartNoAxesCombined },
   { label: "Website", icon: Globe },
   { label: "Settings", icon: Settings2 },
@@ -101,6 +116,7 @@ export default function Dashboard() {
   const [offset, setOffset] = useState(0);
   const [now, setNow] = useState(0);
   const [leads, setLeads] = useState<Lead[]>([]);
+  const [requests, setRequests] = useState<AccessRequest[]>([]);
   const [email, setEmail] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -112,7 +128,11 @@ export default function Dashboard() {
     const ticket = ++sequence.current;
     setBusy(true);
     try {
-      const data = await request<{ enquiries: Lead[]; emailEnabled: boolean }>("/api/enquiry");
+      const data = await request<{
+        enquiries: Lead[];
+        portalRequests: AccessRequest[];
+        emailEnabled: boolean;
+      }>("/api/enquiry");
       if (ticket !== sequence.current) return;
       const count = data.enquiries.filter(
         (l) => last.current && !last.current.has(l.id) && l.status === "New",
@@ -121,6 +141,7 @@ export default function Dashboard() {
       last.current = new Set(data.enquiries.map((l) => l.id));
       setNow(Date.now());
       setLeads(data.enquiries);
+      setRequests(data.portalRequests);
       setEmail(data.emailEnabled);
       setError("");
       setLoaded(true);
@@ -179,6 +200,7 @@ export default function Dashboard() {
   const clients = leads.filter((l) => l.status === "Won");
   const urgent = scheduled.filter((l) => due(l, now));
   const alerts = [...urgent, ...leads.filter((l) => l.status === "New" && !due(l, now))];
+  const pending = alerts.length + requests.length;
   const follow = page === "Follow-ups";
   const client = page === "Clients";
   const rows = client ? clients : follow ? scheduled : leads;
@@ -246,6 +268,7 @@ export default function Dashboard() {
               <Icon />
               {label}
               {label === "Follow-ups" && urgent.length > 0 && <span>{urgent.length}</span>}
+              {label === "Portal requests" && requests.length > 0 && <span>{requests.length}</span>}
             </button>
           ))}
         </nav>
@@ -296,14 +319,14 @@ export default function Dashboard() {
             </button>
             <button
               className="square"
-              aria-label={"Notifications, " + alerts.length + " pending"}
+              aria-label={"Notifications, " + pending + " pending"}
               onClick={() => {
                 setPanel({ show: "alerts" });
                 setPing("");
               }}
             >
               <Bell />
-              {!!alerts.length && <i />}
+              {!!pending && <i />}
             </button>
             <button aria-label="Account settings" className="avatar" onClick={() => navigate("Settings")}>
               A
@@ -333,7 +356,9 @@ export default function Dashboard() {
                                 ? "Prepare quotes, track invoices and manage client access."
                                 : page === "Reports"
                                   ? "Track collections, delivery costs and sales performance."
-                                  : "Manage workspace alerts and account access."}
+                                  : page === "Portal requests"
+                                    ? "Review client requests and create private access links."
+                                    : "Manage workspace alerts and account access."}
               </p>
             </div>
             {(page === "Enquiries" || page === "Pipeline") && (
@@ -372,6 +397,15 @@ export default function Dashboard() {
             !error && <p role="status">Loading workspace…</p>
           ) : page === "Website" ? (
             <Content />
+          ) : page === "Portal requests" ? (
+            <PortalRequests
+              requests={requests}
+              leads={leads}
+              reviewed={(id) => {
+                setRequests((rows) => rows.filter((r) => r.id !== id));
+                void refresh();
+              }}
+            />
           ) : page === "Pipeline" || page === "Projects" ? (
             <Board
               key={page}
@@ -429,37 +463,35 @@ export default function Dashboard() {
                     </div>
                     <div>
                       <SlidersHorizontal />
-                      <select
-                        aria-label="Filter by status"
+                      <Dropdown
+                        label="Filter by status"
+                        hideLabel
                         value={status}
-                        onChange={(e) => {
-                          setStatus(e.target.value);
+                        onChange={(next) => {
+                          setStatus(next);
                           setOffset(0);
                         }}
-                      >
-                        <option value="All">
-                          {follow ? "All times" : client ? "All projects" : "All stages"}
-                        </option>
-                        {(follow ? ["Due now", "Upcoming"] : client ? projects : stages).map((s) => (
-                          <option key={s}>{s}</option>
-                        ))}
-                      </select>
+                        options={[
+                          {
+                            value: "All",
+                            label: follow ? "All times" : client ? "All projects" : "All stages",
+                          },
+                          ...(follow ? ["Due now", "Upcoming"] : client ? projects : stages),
+                        ]}
+                      />
                     </div>
                     <div>
                       <ArrowDownWideNarrow />
-                      <select
-                        aria-label="Sort by"
+                      <Dropdown
+                        label="Sort by"
+                        hideLabel
                         value={sort}
-                        onChange={(e) => {
-                          setSort(e.target.value);
+                        onChange={(next) => {
+                          setSort(next);
                           setOffset(0);
                         }}
-                      >
-                        <option>Newest</option>
-                        {!client && <option>Next due</option>}
-                        <option>Highest value</option>
-                        <option>Name</option>
-                      </select>
+                        options={["Newest", ...(client ? [] : ["Next due"]), "Highest value", "Name"]}
+                      />
                     </div>
                   </div>
                 </div>
@@ -587,8 +619,23 @@ export default function Dashboard() {
       {panel?.show === "alerts" && (
         <Drawer title="Notifications" onClose={close}>
           <div className="alert-list">
-            <p>New enquiries and outstanding follow-ups</p>
-            {!alerts.length && <p>You’re all caught up.</p>}
+            {!!requests.length && (
+              <button
+                onClick={() => {
+                  close();
+                  navigate("Portal requests");
+                }}
+              >
+                <KeyRound />
+                <span>
+                  <b>Portal requests</b>
+                  <small>{requests.length} awaiting review</small>
+                </span>
+                <ChevronRight />
+              </button>
+            )}
+            {!!alerts.length && <p>New enquiries and outstanding follow-ups</p>}
+            {!pending && <p>You’re all caught up.</p>}
             {alerts.map((l) => (
               <button key={l.id} onClick={() => open(l.id)}>
                 <Bell />

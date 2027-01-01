@@ -80,6 +80,14 @@ The invitation code travels in the URL fragment and is cleared from the address 
 
 The [Flutter service](https://foxlune.onrender.com/services/mobile-app-development) uses custom pricing. Edit the service and Courtly concept under Website → Services and Website → Portfolio.
 
+### Portal access requests
+
+Clients can select **Request a private link** on the [portal](https://foxlune.onrender.com/portal). Pending requests appear in **Dashboard → Portal requests** and in notifications. The standard deployment adds a `PortalRequest` table. Only one pending request is stored per email address.
+
+1. Select **Review** and verify the person through a contact channel already on file. A submitted email address alone does not establish identity.
+2. Choose the matching enquiry. **Approve and create link** replaces any previous link and sessions for that enquiry. Copy the 30-day link before leaving the panel and share it privately with the verified client. No email is sent automatically.
+3. **Decline** removes the pending request without affecting current access. To replace or revoke an approved link later, use **Billing**. Approvals are recorded in the enquiry timeline.
+
 Run `node --test scripts/check-crm.mjs scripts/check-billing.mjs` using the disposable local setup described above. Optionally set `PDF_TEST_DIR` to an existing temporary directory for synthetic quotation, invoice and multi-page samples. Production checks use the read-only SEO script.
 
 ## Website and workspace

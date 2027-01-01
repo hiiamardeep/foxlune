@@ -15,7 +15,7 @@ async function call(path, cookie, body, status = 200, method = body ? "POST" : "
     headers: { "Content-type": "application/json", ...(cookie ? { cookie } : {}) },
     body: JSON.stringify(body),
   });
-  assert.equal(response.status, status, method + " " + path + " returned " + response.status);
+  assert([status].flat().includes(response.status), method + " " + path + " returned " + response.status);
   return response;
 }
 function cookie(res) {
@@ -178,5 +178,75 @@ test("Scoped access, quotation approval, conversion, billing lifecycle and priva
   await call("portal", newer, undefined, 401);
   const overview = await (await call("billing", admin)).json();
   assert(!JSON.stringify(overview).includes("tokenHash"));
+  await call("session", admin, undefined, 204, "DELETE");
+});
+
+test("Portal requests require one admin decision and a matching enquiry", async () => {
+  const admin = cookie(await call("session", null, { password }, 204));
+  const email = randomUUID() + "@example.invalid";
+  const create = async (email) =>
+    (
+      await (
+        await call(
+          "enquiry",
+          admin,
+          {
+            email,
+            name: "Portal tester",
+            source: "Referral",
+            message: randomUUID(),
+          },
+          201,
+        )
+      ).json()
+    ).enquiry;
+  const lead = await create(email);
+  const other = await create("different@example.invalid");
+  const path = "portal/requests";
+  const input = { name: lead.name, email: email.toUpperCase(), project: "Test project" };
+  const submit = async (body) => {
+    const response = await call(path, null, body, 202);
+    assert.match(response.headers.get("cache-control"), /no-store/);
+    assert.deepEqual(await response.json(), { received: true });
+    assert(!response.headers.has("set-cookie"));
+  };
+  const queue = async () => (await (await call("enquiry", admin)).json()).portalRequests;
+  const pending = async () => (await queue()).filter((row) => row.email === email);
+  await call(path, null, { ...input, email: "bad" }, 400);
+  await call(path, null, undefined, 405);
+  await call("enquiry", null, undefined, 401);
+  await submit(input);
+  await submit({ ...input, name: "Duplicate" });
+  const rows = await pending();
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].name, input.name);
+  const endpoint = "billing/access";
+  const approval = { action: "approve", requestId: rows[0].id, enquiryId: lead.id };
+  await call(endpoint, null, approval, 401);
+  await call(endpoint, null, { ...approval, action: "decline" }, 401);
+  await call(endpoint, admin, { ...approval, enquiryId: other.id }, 400);
+  assert.equal((await pending()).length, 1);
+  const previous = await (await call(endpoint, admin, { action: "invite", enquiryId: lead.id })).json();
+  const decisions = await Promise.all([1, 2].map(() => call(endpoint, admin, approval, [200, 409])));
+  assert.deepEqual(decisions.map((r) => r.status).sort(), [200, 409]);
+  const { link } = await decisions.find((r) => r.ok).json();
+  assert.equal((await pending()).length, 0);
+  await call("portal/session", null, { token: new URL(previous.link).hash.slice(1) }, 401);
+  const client = cookie(await call("portal/session", null, { token: new URL(link).hash.slice(1) }));
+  assert.equal((await (await call("portal", client)).json()).name, lead.name);
+  await submit(input);
+  const decline = { action: "decline", requestId: (await pending())[0].id };
+  await call(endpoint, client, decline, 401);
+  await call(endpoint, admin, decline);
+  await call(endpoint, admin, { ...approval, requestId: decline.requestId }, 409);
+  await call("portal", client);
+  await call(endpoint, admin, { action: "revoke", enquiryId: lead.id });
+  await call("portal", client, undefined, 401);
+  const unknown = randomUUID() + "@example.invalid";
+  await submit({ ...input, email: unknown });
+  await call(endpoint, admin, {
+    action: "decline",
+    requestId: (await queue()).find((r) => r.email === unknown).id,
+  });
   await call("session", admin, undefined, 204, "DELETE");
 });

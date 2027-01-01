@@ -7,6 +7,9 @@
 .portal-entry form {display:grid;gap:20px;padding:clamp(23px,4vw,42px);background:white;border-radius:23px;width:min(100%,445px);box-shadow:0 30px 70px #0003}
 .portal-entry form>span {display:grid;place-items:center;width:43px;height:43px;background:#fff1e7;color:#c74e10;border-radius:14px}
 .portal-entry button {min-height:48px}
+.portal-entry .request-invite {border-top:1px solid var(--edge);padding-top:12px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:0 6px;color:var(--secondary);font-size:13px}
+.portal-entry .crm-link {justify-self:center;min-height:40px}
+.request-invite .crm-link svg {width:15px}
 .portal-body {padding:clamp(28px,4vw,50px) 0 80px;display:grid;gap:26px;grid-template-columns:minmax(0,1fr)}
 .portal-body>.bill-line small,.project-progress small {font-size:11px;letter-spacing:.14em;font-weight:700}
 .client-space .project-progress {padding:clamp(20px,3vw,32px);border-radius:20px;background:linear-gradient(94deg,#0b172c 23%,#0b172c80),#0b172c url("/images/moonrise.webp") 85% 44% / cover;color:white}

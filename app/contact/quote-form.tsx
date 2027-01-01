@@ -1,5 +1,6 @@
 "use client";
 
+import { Dropdown } from "../ui/dropdown";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ArrowUpRight, CircleCheck } from "lucide-react";
 
@@ -118,50 +119,42 @@ export default function QuoteForm({ categories, initial, interest }: Props) {
         </label>
       </div>
       <div className="pair">
-        <label>
-          Service
-          <select
-            required
-            value={service}
-            onChange={(e) => {
-              setService(e.target.value);
-              setDetail("");
-            }}
-          >
-            <option value="" disabled>
-              Choose a service
-            </option>
-            {categories.map((s) => (
-              <option key={s.slug} value={s.slug}>
-                {s.name}
-              </option>
-            ))}
-            <option value="multiple">More than one service</option>
-            <option value="unsure">Help me choose</option>
-          </select>
-        </label>
-        <label>
-          Budget
-          <select name="budget" defaultValue="Not sure yet">
-            <option>Not sure yet</option>
-            <option>Under ₹10,000</option>
-            <option>₹10,000 – ₹20,000</option>
-            <option>₹20,000 – ₹30,000</option>
-            <option>₹30,000 – ₹50,000</option>
-            <option>Above ₹50,000</option>
-          </select>
-        </label>
+        <Dropdown
+          label="Service"
+          required
+          value={service}
+          placeholder="Choose a service"
+          onChange={(next) => {
+            setService(next);
+            setDetail("");
+          }}
+          options={[
+            ...categories.map((s) => ({ value: s.slug, label: s.name })),
+            { value: "multiple", label: "More than one service" },
+            { value: "unsure", label: "Help me choose" },
+          ]}
+        />
+        <Dropdown
+          label="Budget"
+          name="budget"
+          options={[
+            "Not sure yet",
+            "Under ₹10,000",
+            "₹10,000 – ₹20,000",
+            "₹20,000 – ₹30,000",
+            "₹30,000 – ₹50,000",
+            "Above ₹50,000",
+          ]}
+        />
       </div>
       {active && (
-        <label>
-          Specific interest <small>(optional)</small>
-          <select value={detail} onChange={(e) => setDetail(e.target.value)}>
-            <option value="">General enquiry</option>
-            {active.options.map((o) => (
-              <option key={o}>{o}</option>
-            ))}
-          </select>
-        </label>
+        <Dropdown
+          label="Specific interest"
+          optional
+          value={detail}
+          onChange={setDetail}
+          options={[{ value: "", label: "General enquiry" }, ...active.options]}
+        />
       )}
       <label>
         Project brief

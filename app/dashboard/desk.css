@@ -50,14 +50,14 @@
 .empty-lane {text-align:center;font-size:12px;color:var(--secondary);border-radius:12px;border:1px dashed currentColor}
 .desk .board article {border-radius:12px;cursor:grab}
 .board article[aria-busy=true] {opacity:.6}
-.board article button {display:block;text-align:left;width:100%;cursor:grab;overflow-wrap:anywhere}
-.board article button:active {cursor:grabbing}
-.board article button:hover strong {color:var(--coral)}
-.board article button>svg {float:right;color:var(--secondary);width:15px}
+.board article>button {display:block;text-align:left;width:100%;cursor:grab;overflow-wrap:anywhere}
+.board article>button:active {cursor:grabbing}
+.board article>button:hover strong {color:var(--coral)}
+.board article>button>svg {float:right;color:var(--secondary);width:15px}
 .board article small {display:flex;align-items:center;gap:6px;margin-top:5px}
 .board article small svg {width:13px}
 .board b {display:block;margin-top:12px;font-size:13px}
-.desk .board select {margin-top:14px;border-color:var(--edge);font-size:12px;padding:6px 8px;min-height:32px}
+.desk .board :is(select,.dropdown-trigger) {margin-top:14px;border-color:var(--edge);font-size:12px;padding:6px 8px;min-height:32px}
 .schedule {display:grid;grid-template-columns:minmax(0,2.3fr) minmax(245px,1fr);gap:18px;align-items:start}
 .schedule section,.profitability {padding:22px}
 .line-head {margin-bottom:20px;gap:6px}
@@ -100,7 +100,8 @@ html:has(.desk[data-theme=dark]) {background:#0d1524}
  --text:#eef3ff;--secondary:#adbbce;--edge:#314059;--paper:#0d1524;--panel:#172236;--soft:#212f46;--navy:#091121;--tint:#39291f;
  --coral:#ffa873;--blue:#90baff;--purple:#c4aaff;--mint:#6addb8;
  & :is(.toolbar,.block,.stats>div,.drawer-head,dialog,.bill-view) {background:var(--panel)}
- & :is(input,select,textarea,.crm-btn:not(.primary),.col-labels,.follow-edit button,.access-box,.bill-item,.inbox-head h2 span,.bar-row div) {background:var(--soft);color:var(--text);border-color:var(--edge)}
+ & :is(input,select,textarea,.dropdown-trigger,.crm-btn:not(.primary),.col-labels,.follow-edit button,.access-box,.bill-item,.inbox-head h2 span,.bar-row div) {background:var(--soft);color:var(--text);border-color:var(--edge)}
+ & .dropdown-error {color:#ffb3a9}
  & :is(.crm-btn:not(.primary),.square,.lead-row,.bill-row,.follow-edit button):hover {background:#2c3b52}
  & :is(.square,.history p) {color:var(--text)}
  & .crm-link {color:var(--coral)}
