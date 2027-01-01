@@ -123,6 +123,12 @@ button:disabled { cursor: wait; }
 .foot-nav a:not(.wordmark) { display: flex; align-items: center; gap: 5px; padding-block: 7px; width: fit-content; }
 .foot-nav svg { color: var(--accent); }
 .location { gap: 7px; }
+.social-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
+.social-links a { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding-inline: 15px; border-radius: 100px; border: 1px solid var(--line); background: var(--surface); font-size: 14px; font-weight: 600; transition: border-color .2s, color .2s, background .2s; }
+.social-links a[data-platform="whatsapp"] { background: #11362f; border-color: #277854; color: #c3ffe2; }
+.social-links a:hover { background: var(--panel); border-color: var(--accent); color: var(--accent); }
+.foot-nav .social-links a { min-width: 44px; padding-inline: 0; }
+.foot-nav .social-links svg { color: inherit; }
 .foot-base { border-top: 1px solid var(--line); padding-block: 24px; font-size: 13px; }
 
 /* Service guides and pricing */
@@ -393,6 +399,7 @@ button:disabled { cursor: wait; }
   .quote-box :is(input,select,textarea) { font-size: 16px; }
   .contact-points { margin-top: 24px; }
   .contact-points span { font-size: 14px; }
+  .contact .social-links a { gap: 6px; padding-inline: 11px; font-size: 13px; }
   .receipt { grid-template-columns: minmax(0,1fr); }
 }
 @media (max-width: 530px) {

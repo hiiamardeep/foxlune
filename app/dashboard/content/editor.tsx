@@ -2,6 +2,7 @@ import { useState, type ReactNode, type FormEvent } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { imagePath, type Edition, type Catalogue } from "../../lib/catalogue";
 import { day } from "../../lib/billing";
+import { networks, platforms, socialUrl } from "../../lib/social";
 import { Drawer } from "../lead";
 import { request } from "../client";
 
@@ -399,6 +400,37 @@ export function Editor({ edition, selection, title, onClose, onSave }: Props) {
             {field("Quote", t.quote, (v) => (t.quote = v), 900, 6)}
             {toggle("Show on home page", t.visible, (v) => (t.visible = v))}
             {!adding && remove("Remove testimonial", () => c.testimonials.splice(i, 1))}
+          </>
+        );
+      }
+      case "social": {
+        const platform = platforms[i];
+        const value = c.social[platform] ?? "";
+        const href = socialUrl(platform, value);
+        return (
+          <>
+            <p>
+              Saving publishes this link on the contact page and in the site footer. Clear the field and save
+              to hide it.
+            </p>
+            <label>
+              {networks[platform].hint}
+              <input
+                value={value}
+                maxLength={500}
+                autoCapitalize="none"
+                spellCheck={false}
+                placeholder={platform === "whatsapp" ? "0000000000" : undefined}
+                onChange={(e) => change(() => (c.social[platform] = e.target.value))}
+              />
+            </label>
+            {href ? (
+              <a className="crm-link" href={href} target="_blank" rel="noopener noreferrer">
+                Preview {href}
+              </a>
+            ) : value.trim() ? (
+              <small role="alert">Check the {networks[platform].name} details before saving.</small>
+            ) : null}
           </>
         );
       }

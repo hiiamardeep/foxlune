@@ -1,9 +1,13 @@
 import { imagePath } from "../lib/catalogue";
 import { absolute } from "../lib/origin";
-import { pageFor, cardURL, publicPages } from "../lib/seo";
+import { pageFor, cardURL, pagesFor } from "../lib/seo";
+import { getSite } from "../lib/public-site";
+import { socialLinks } from "../lib/social";
 
 export async function Structured({ path }: { path: string }) {
-  const pages = await publicPages();
+  const content = await getSite();
+  const pages = pagesFor(content);
+  const profiles = socialLinks(content.social).filter((link) => link.platform !== "whatsapp");
   const { title, description, article, kind, name } = pageFor(pages, path);
   const url = absolute(path);
   const org = { "@id": absolute("/#organization") };
@@ -24,6 +28,7 @@ export async function Structured({ path }: { path: string }) {
       name: "Foxlune",
       url: absolute("/"),
       logo: absolute("/icon.svg"),
+      sameAs: profiles.length ? profiles.map((link) => link.href) : undefined,
       address: {
         "@type": "PostalAddress",
         addressLocality: "Kozhikode",

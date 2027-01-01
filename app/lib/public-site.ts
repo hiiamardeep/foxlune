@@ -8,7 +8,10 @@ import { report } from "./diagnostics";
 // The editor must read the current revision or fail. Never edit a fallback.
 export async function readEdition() {
   const row = await database().siteEdition.findUnique({ where: { id: "main" } });
-  return { version: row?.version ?? 0, content: row ? (row.content as Catalogue) : defaults };
+  if (!row) return { version: 0, content: defaults };
+  const content = row.content as Catalogue;
+  // Editions saved before social links were introduced have no social field.
+  return { version: row.version, content: { ...content, social: content.social ?? defaults.social } };
 }
 
 type Snapshot = { version: number; content: Catalogue };
@@ -18,7 +21,7 @@ const server = globalThis as typeof globalThis & { foxlunePublic?: Store };
 const store: Store = (server.foxlunePublic ??= { retryAt: 0 });
 
 // On a brand new instance we cannot know which articles or projects were hidden.
-const bundled = visibleContent({ ...defaults, articles: [], work: [] });
+const bundled = visibleContent({ ...defaults, articles: [], work: [], social: {} });
 
 function remember(snapshot: Snapshot) {
   // A read that started before a save must not resurrect unpublished content.
@@ -35,7 +38,7 @@ const published = unstable_cache(
     const { version, content } = await readEdition();
     return { version, content: visibleContent(content) };
   },
-  ["public-studio-v2"],
+  ["public-studio-v3"],
   { tags: ["catalogue"], revalidate: 300 },
 );
 

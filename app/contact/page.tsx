@@ -1,6 +1,7 @@
 import { projectChoice } from "../lib/catalogue";
 import { getSite } from "../lib/public-site";
 import { Structured } from "../ui/structured";
+import { SocialLinks } from "../ui/social-links";
 import { pageMetadata } from "../lib/seo";
 import { Clock3, MapPin, FileText } from "lucide-react";
 
@@ -12,7 +13,7 @@ export const generateMetadata = () => pageMetadata("/contact");
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
 export default async function ContactPage({ searchParams }: Props) {
-  const { marketingPlans, services, websites, work } = await getSite();
+  const { marketingPlans, services, websites, work, social } = await getSite();
   const query = await searchParams;
   const categories = services.map((s) => ({
     name: s.name,
@@ -55,6 +56,7 @@ export default async function ContactPage({ searchParams }: Props) {
               <FileText /> Free estimate with no obligation
             </span>
           </div>
+          <SocialLinks profiles={social} />
         </div>
         <QuoteForm
           key={JSON.stringify([service?.slug, interest])}

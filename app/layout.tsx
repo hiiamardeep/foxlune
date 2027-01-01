@@ -10,6 +10,7 @@ import Link from "next/link";
 import { ArrowUpRight, MapPin } from "lucide-react";
 import { Brand } from "./ui/brand";
 import { Header } from "./ui/header";
+import { SocialLinks } from "./ui/social-links";
 import { getSite } from "./lib/public-site";
 
 export const metadata = {
@@ -42,6 +43,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
                 <span className="location">
                   <MapPin size={16} /> Kozhikode, Kerala, India
                 </span>
+                <SocialLinks profiles={site.social} compact />
               </div>
               <div>
                 <h3>Services</h3>

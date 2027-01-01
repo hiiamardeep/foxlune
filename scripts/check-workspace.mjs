@@ -152,9 +152,46 @@ test("Versioned CMS, public pages, uploads, drafts and SEO", async () => {
   });
   c.seo.push({ path: "/about", title: "Custom preview metadata", description: "Custom search text." });
   await call(endpoint, 400, "PUT", { version, content: { ...c, services: c.services.concat(service) } });
+  for (const social of [
+    { whatsapp: "0000000000" },
+    { instagram: "https://instagram.com.example.invalid/test" },
+    { facebook: "https://www.facebook.com/l.php?u=invalid" },
+    { linkedin: "javascript:alert(1)" },
+    { x: "https://x.com/account/status/123" },
+    { youtube: "https://example.invalid/@test" },
+  ]) {
+    await call(endpoint, 400, "PUT", { version, content: { ...c, social } });
+  }
+  c.social = {
+    whatsapp: "+1 (202) 555-0101",
+    instagram: "https://instagram.com/sample.studio/?igsh=private-code",
+    facebook: "sample.studio",
+    linkedin: "https://www.linkedin.com/company/sample-studio/",
+    youtube: "@sample-studio",
+    x: "https://twitter.com/sample_studio",
+  };
   try {
     await update(c);
     await call(endpoint, 409, "PUT", original);
+    const contact = await page("/contact");
+    const profiles = [
+      "https://www.instagram.com/sample.studio/",
+      "https://www.facebook.com/sample.studio",
+      "https://www.linkedin.com/company/sample-studio",
+      "https://www.youtube.com/@sample-studio",
+      "https://x.com/sample_studio",
+    ];
+    for (const href of ["https://wa.me/12025550101", ...profiles]) {
+      const anchors = [...contact.matchAll(/<a [^>]*>/g)].filter(([a]) => a.includes('href="' + href + '"'));
+      assert.equal(anchors.length, 2, href + " in contact and footer");
+      assert.ok(
+        anchors.every(([a]) => a.includes('target="_blank"') && a.includes('rel="noopener noreferrer"')),
+      );
+    }
+    assert.ok(!contact.includes("private-code"));
+    const graph = JSON.parse(contact.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1]);
+    assert.deepEqual(graph["@graph"].find((item) => item["@type"] === "Organization").sameAs, profiles);
+    assert.ok((await page("/about")).includes('aria-label="Chat on WhatsApp"'));
     assert.ok((await page("/")).includes("Sample quote for tests"));
     assert.ok((await page("/about")).includes("Custom preview metadata | Foxlune"));
     const pricing = await page("/pricing");
@@ -169,7 +206,14 @@ test("Versioned CMS, public pages, uploads, drafts and SEO", async () => {
     c.work[0].visible = true;
     c.articles[0].published = "2026-12-31";
     c.testimonials.at(-1).visible = false;
+    c.social = { whatsapp: "wa.me/12025550102", instagram: "  " };
     await update(c);
+    const changed = await page("/contact");
+    assert.ok(changed.includes('href="https://wa.me/12025550102"'));
+    assert.ok(!changed.includes("wa.me/12025550101") && !changed.includes("sample.studio"));
+    c.social = { whatsapp: "" };
+    await update(c);
+    assert.ok(!(await page("/contact")).includes('class="social-links"'));
     assert.ok(!(await page("/")).includes("Sample quote for tests"));
     for (const path of ["/blog/preview-article", "/portfolio/preview-work"]) {
       assert.ok((await page("/sitemap.xml")).includes(path));

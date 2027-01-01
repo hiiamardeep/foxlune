@@ -1,10 +1,20 @@
 import { useEffect, useState } from "react";
 import { ArrowUpRight, Pencil, Plus, Search } from "lucide-react";
 import type { Edition } from "../../lib/catalogue";
+import { networks, platforms, socialUrl } from "../../lib/social";
 import { request } from "../client";
 import { Editor, type Selection } from "./editor";
 
-const tabs = ["Services", "Pricing", "Blog", "Portfolio", "Testimonials", "SEO", "FAQs"] as const;
+const tabs = [
+  "Services",
+  "Pricing",
+  "Blog",
+  "Portfolio",
+  "Testimonials",
+  "Social links",
+  "SEO",
+  "FAQs",
+] as const;
 type Tab = (typeof tabs)[number];
 type Row = Selection & { title: string; detail: string; path?: string; hidden?: boolean };
 function rows({ content: c, pages }: Edition, tab: Tab): Row[] {
@@ -61,6 +71,18 @@ function rows({ content: c, pages }: Edition, tab: Tab): Row[] {
         hidden: !t.visible,
         path: "/",
       }));
+    case "Social links":
+      return platforms.map((platform, i) => {
+        const path = socialUrl(platform, c.social[platform]);
+        return {
+          key: "social",
+          i,
+          title: networks[platform].name,
+          detail: path || networks[platform].hint,
+          path,
+          hidden: !path,
+        };
+      });
     case "SEO":
       return pages.map((p, i) => ({
         key: "seo",
@@ -112,6 +134,7 @@ export const names = {
   articles: "article",
   work: "project",
   testimonials: "testimonial",
+  social: "social link",
   seo: "SEO metadata",
   pricingFaq: "pricing FAQs",
   servicesFaq: "services FAQs",
@@ -218,7 +241,11 @@ export function Content() {
         <Editor
           edition={edition}
           selection={selection}
-          title={(selection.i < 0 ? "Add " : "Edit ") + names[selection.key]}
+          title={
+            selection.key === "social"
+              ? "Edit " + networks[platforms[selection.i]].name + " link"
+              : (selection.i < 0 ? "Add " : "Edit ") + names[selection.key]
+          }
           onClose={() => select(undefined)}
           onSave={(next) => {
             setEdition(next);

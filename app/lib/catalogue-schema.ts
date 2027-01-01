@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { day } from "./billing";
 import { builtInServices } from "./catalogue";
+import { networks, platforms, socialUrl } from "./social";
 
 const text = (n: number) => z.string().trim().min(1, "Required").max(n);
 const slug = text(60).regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "Use lowercase letters, numbers and single hyphens");
@@ -105,10 +106,15 @@ export const catalogueSchema = z
       .max(3000),
     pricingFaq: faq,
     servicesFaq: faq,
+    social: z.partialRecord(z.enum(platforms), z.string().trim().max(500)).default({}),
   })
   .superRefine((c, ctx) => {
     function issue(message: string) {
       ctx.addIssue({ code: "custom", message });
+    }
+    for (const key of platforms) {
+      if (c.social[key] && !socialUrl(key, c.social[key]))
+        issue("Check the " + networks[key].name + " link. " + networks[key].hint + " required.");
     }
     for (const values of [c.services, c.work, c.articles])
       if (!unique(values.map((v) => v.slug))) issue("Each page in a section needs a unique URL.");

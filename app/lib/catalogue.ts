@@ -1,6 +1,7 @@
 import { services, marketingPlans, websites, work, type Project, type Service } from "./studio";
 import { articles, type Article } from "./articles";
 import { pricingFaq, servicesFaq } from "./default-faq";
+import type { SocialProfiles } from "./social";
 
 export type Faq = [string, string];
 export type Testimonial = { name: string; company: string; quote: string; visible: boolean };
@@ -15,6 +16,7 @@ export type Catalogue = {
   pricingFaq: Faq[];
   servicesFaq: Faq[];
   seo: SeoFields[];
+  social: SocialProfiles;
 };
 export type Edition = { version: number; content: Catalogue; pages: SeoFields[] };
 export const defaults: Catalogue = {
@@ -27,6 +29,7 @@ export const defaults: Catalogue = {
   servicesFaq,
   testimonials: [],
   seo: [],
+  social: {},
 };
 export const builtInServices = services.map((s) => s.slug);
 export function imagePath(key: string, suffix = "webp") {
