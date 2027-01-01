@@ -1,9 +1,10 @@
+import { apiRoute } from "../../../lib/api-route";
 import sharp from "sharp";
 import { isAdmin, unauthorized } from "../../../lib/admin";
 import { json, problem } from "../../../lib/billing-server";
 import { database } from "../../../lib/db";
 
-export async function POST(request: Request) {
+async function postHandler(request: Request) {
   if (!(await isAdmin())) return unauthorized();
   const site = request.headers.get("sec-fetch-site");
   if (site && site !== "same-origin") return problem("Use the dashboard to upload images.", 403);
@@ -33,3 +34,5 @@ export async function POST(request: Request) {
   });
   return json({ key: "upload-" + image.id }, 201);
 }
+
+export const POST = apiRoute("/api/content/image", postHandler);

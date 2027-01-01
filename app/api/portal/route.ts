@@ -1,3 +1,4 @@
+import { apiRoute } from "../../lib/api-route";
 import { database } from "../../lib/db";
 import { billNumber, day, type PortalData } from "../../lib/billing";
 import { serviceName } from "../../lib/crm";
@@ -14,7 +15,7 @@ import {
 } from "../../lib/billing-server";
 
 const expired = () => problem("Open your private link to access this portal.", 401);
-export async function GET() {
+async function getHandler() {
   const grant = await portalGrant();
   if (!grant) return expired();
   const lead = await database().enquiry.findUnique({
@@ -46,7 +47,7 @@ export async function GET() {
   } satisfies PortalData);
 }
 
-export async function POST(request: Request) {
+async function postHandler(request: Request) {
   const grant = await portalGrant();
   if (!grant) return expired();
   const { id, version, decision } = (await readInput(request)) ?? {};
@@ -67,3 +68,6 @@ export async function POST(request: Request) {
     return json({ ok: true });
   });
 }
+
+export const GET = apiRoute("/api/portal", getHandler);
+export const POST = apiRoute("/api/portal", postHandler);

@@ -1,8 +1,9 @@
+import { apiRoute } from "../../../lib/api-route";
 import { NextResponse } from "next/server";
 import { database } from "../../../lib/db";
 import { isAdmin, unauthorized } from "../../../lib/admin";
 
-export async function GET() {
+async function getHandler() {
   if (!(await isAdmin())) return unauthorized();
   try {
     const prisma = database();
@@ -77,3 +78,5 @@ export async function GET() {
     return NextResponse.json({ error: "Failed to export enquiries" }, { status: 500 });
   }
 }
+
+export const GET = apiRoute("/api/enquiry/export-csv", getHandler);

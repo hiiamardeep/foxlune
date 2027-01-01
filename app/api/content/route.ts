@@ -1,7 +1,8 @@
+import { apiRoute } from "../../lib/api-route";
 import { revalidateTag } from "next/cache";
 import { database } from "../../lib/db";
 import { isAdmin, unauthorized } from "../../lib/admin";
-import { readEdition } from "../../lib/public-site";
+import { readEdition, rememberPublished } from "../../lib/public-site";
 import { json, problem } from "../../lib/billing-server";
 import { catalogueSchema } from "../../lib/catalogue-schema";
 import { type Catalogue } from "../../lib/catalogue";
@@ -11,12 +12,12 @@ function result(version: number, content: Catalogue) {
   const pages = pagesFor(content).map(({ path, title, description }) => ({ path, title, description }));
   return json({ version, content, pages });
 }
-export async function GET() {
+async function getHandler() {
   if (!(await isAdmin())) return unauthorized();
   const { version, content } = await readEdition();
   return result(version, content);
 }
-export async function PUT(request: Request) {
+async function putHandler(request: Request) {
   if (!(await isAdmin())) return unauthorized();
   const site = request.headers.get("sec-fetch-site");
   if (site && site !== "same-origin") return problem("Use the dashboard to edit content.", 403);
@@ -54,6 +55,10 @@ export async function PUT(request: Request) {
     if (error instanceof Error && "code" in error && error.code === "P2002") return duplicate();
     throw error;
   }
+  rememberPublished(version + 1, data);
   revalidateTag("catalogue", { expire: 0 });
   return result(version + 1, data);
 }
+
+export const GET = apiRoute("/api/content", getHandler);
+export const PUT = apiRoute("/api/content", putHandler);

@@ -1,3 +1,4 @@
+import { apiRoute } from "../../lib/api-route";
 import { isAdmin, unauthorized } from "../../lib/admin";
 import { database } from "../../lib/db";
 import { ist } from "../../lib/crm";
@@ -5,7 +6,7 @@ import { publicPages } from "../../lib/seo";
 
 const dayInIndia = () => new Date(ist(Date.now()).slice(0, 10) + "T00:00:00Z");
 
-export async function GET() {
+async function getHandler() {
   if (!(await isAdmin())) return unauthorized();
   const today = dayInIndia();
   const start = new Date(today.getTime() - 29 * 86400000);
@@ -22,7 +23,7 @@ export async function GET() {
 // Limit database writes per instance without keeping visitor identifiers.
 let period = 0,
   writes = 0;
-export async function POST(request: Request) {
+async function postHandler(request: Request) {
   const h = request.headers;
   if (h.has("sec-fetch-site") && h.get("sec-fetch-site") !== "same-origin")
     return new Response(null, { status: 403 });
@@ -62,3 +63,6 @@ export async function POST(request: Request) {
     return new Response(null, { status: 503 });
   }
 }
+
+export const GET = apiRoute("/api/traffic", getHandler);
+export const POST = apiRoute("/api/traffic", postHandler);

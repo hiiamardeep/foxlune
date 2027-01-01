@@ -1,3 +1,4 @@
+import { apiRoute } from "../../lib/api-route";
 import { isAdmin, unauthorized } from "../../lib/admin";
 import { database } from "../../lib/db";
 import { billNumber, day } from "../../lib/billing";
@@ -13,7 +14,7 @@ import {
 } from "../../lib/billing-server";
 import type { Prisma } from "@prisma/client";
 
-export async function GET() {
+async function getHandler() {
   if (!(await isAdmin())) return unauthorized();
   const db = database();
   const [docs, access] = await Promise.all([
@@ -28,7 +29,7 @@ export async function GET() {
     access,
   });
 }
-export async function POST(request: Request) {
+async function postHandler(request: Request) {
   if (!(await isAdmin())) return unauthorized();
   const input = await readInput(request);
   if (!input) return problem("Invalid request.");
@@ -107,3 +108,6 @@ function invalidDraft() {
     "Check the title, date and line items. Use positive quantities and rates with up to two decimal places.",
   );
 }
+
+export const GET = apiRoute("/api/billing", getHandler);
+export const POST = apiRoute("/api/billing", postHandler);

@@ -1,7 +1,9 @@
+import { apiRoute } from "../../lib/api-route";
+import { publicImage } from "../../lib/public-image";
 import { database } from "../../lib/db";
 import { getSite } from "../../lib/public-site";
 import { isAdmin } from "../../lib/admin";
-export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
+async function getHandler(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const missing = () => new Response(null, { status: 404 });
   if (!/^[0-9a-f-]{36}$/.test(id)) return missing();
@@ -12,9 +14,11 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     site.services.some((s) => s.art === key) ||
     site.articles.some((a) => a.image === key);
   if (!visible && !(await isAdmin())) return missing();
-  const row = await database().siteImage.findUnique({ where: { id } });
-  if (!row) return missing();
-  return new Response(new Uint8Array(row.jpeg), {
+  const bytes = visible
+    ? await publicImage(id)
+    : (await database().siteImage.findUnique({ where: { id } }))?.jpeg;
+  if (!bytes) return missing();
+  return new Response(new Uint8Array(bytes), {
     headers: {
       "Content-Type": "image/jpeg",
       "Cache-Control": visible ? "public, max-age=300" : "private, no-store",
@@ -22,3 +26,5 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     },
   });
 }
+
+export const GET = apiRoute("/media/[id]", getHandler);

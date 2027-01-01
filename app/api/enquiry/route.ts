@@ -1,10 +1,11 @@
+import { apiRoute } from "../../lib/api-route";
 import { randomUUID } from "node:crypto";
 import { database } from "../../lib/db";
 import { isAdmin, unauthorized } from "../../lib/admin";
 import { processAlerts, emailEnabled } from "../../lib/alerts";
 import { sources } from "../../lib/crm";
 
-export async function GET() {
+async function getHandler() {
   if (!(await isAdmin())) return unauthorized();
   try {
     const enquiries = await database().enquiry.findMany({
@@ -21,7 +22,7 @@ export async function GET() {
   }
 }
 
-export async function POST(request: Request) {
+async function postHandler(request: Request) {
   if (!request.headers.get("content-type")?.startsWith("application/json")) {
     return new Response(null, { status: 415 });
   }
@@ -91,3 +92,6 @@ export async function POST(request: Request) {
     return Response.json({ error: "Failed to submit enquiry. Please try again." }, { status: 503 });
   }
 }
+
+export const GET = apiRoute("/api/enquiry", getHandler);
+export const POST = apiRoute("/api/enquiry", postHandler);

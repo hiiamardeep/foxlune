@@ -1,3 +1,4 @@
+import { apiRoute } from "../../lib/api-route";
 import { randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
 import { adminSession, credential, digest, passwordHash, unauthorized, validPassword } from "../../lib/admin";
 import { database } from "../../lib/db";
@@ -98,14 +99,18 @@ async function authenticate(request: Request, login: boolean) {
   }
 }
 
-export function POST(request: Request) {
+function postHandler(request: Request) {
   return authenticate(request, true);
 }
-export function PATCH(request: Request) {
+function patchHandler(request: Request) {
   return authenticate(request, false);
 }
 
-export async function DELETE() {
+async function deleteHandler() {
   (await adminSession())?.destroy();
   return new Response(null, { status: 204 });
 }
+
+export const POST = apiRoute("/api/session", postHandler);
+export const PATCH = apiRoute("/api/session", patchHandler);
+export const DELETE = apiRoute("/api/session", deleteHandler);

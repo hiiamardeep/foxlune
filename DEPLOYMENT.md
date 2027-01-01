@@ -95,3 +95,12 @@ The standard deploy applies `20270101054500_studio` to Neon. It adds a nullable 
 - Use the toolbar or Ctrl/Command + K to search. The theme toggle remembers the choice on this browser.
 
 Run `node --test scripts/check-crm.mjs scripts/check-billing.mjs` and then `node --test scripts/check-workspace.mjs` with `CRM_TEST_PORT` and `CRM_TEST_PASSWORD` set for a local production preview. Use a disposable database with email delivery disabled. These tests write sample records and temporarily change the local website.
+
+## Availability and diagnostics
+
+Use `npm run start` for the Render start command. It sets the Next.js HTTP keep-alive timeout to 70 seconds. The free web service can still spin down and take time to wake up. The app can log only requests that reach the running process.
+
+- PostgreSQL connection checkout gets up to three attempts for temporary failures, with a three-second timeout per attempt and short randomized delays. The app never retries SQL or transactions after checkout.
+- Concurrent public requests share a CMS read. After two seconds the app can serve the last published edition while that read completes. Failed reads have a five-second cooldown. A cold instance with no cached edition can show the bundled core site, including original pricing. It omits articles and portfolio projects until it can verify visibility. A successful save updates the public snapshot immediately. Public image caches are bounded and require a current visibility check. Private records, sign-in and writes always require the database.
+- In Render → Logs, look for structured events with `"app":"foxlune"`. Search for `db.connect.retry`, `db.connect.failed`, `cms.read.slow`, `cms.read.failed`, `api.error` or `request.error`. Match a failed request by time and the response’s `Rndr-Id` when available. The application logger omits raw exceptions, credentials, query strings and request bodies. Compare with service events if the gateway fails before Next.js receives a request.
+- Run `TEST_PG_PORT=55467 node --test scripts/check-reliability.mjs` after a production build, replacing the port with a migrated **disposable** loopback PostgreSQL database (user and database `postgres`). The test starts a local server with a separate cache, interrupts only its own database connections, temporarily edits content and writes test data. Run it separately from the other integration checks.

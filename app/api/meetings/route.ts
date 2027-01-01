@@ -1,3 +1,4 @@
+import { apiRoute } from "../../lib/api-route";
 import { z } from "zod";
 import { database } from "../../lib/db";
 import { isAdmin, unauthorized } from "../../lib/admin";
@@ -15,7 +16,7 @@ const revision = z.object({
   updatedAt: z.iso.datetime({ precision: 3 }).transform((s) => new Date(s)),
 });
 const conflict = () => problem("This meeting changed. Close it and refresh the calendar.", 409);
-export async function GET() {
+async function getHandler() {
   if (!(await isAdmin())) return unauthorized();
   return json(await database().meeting.findMany({ orderBy: { startsAt: "asc" } }));
 }
@@ -43,4 +44,8 @@ async function change(request: Request) {
   }
   return json(await db.meeting.create({ data }), 201);
 }
-export { change as POST, change as PATCH, change as DELETE };
+
+export const GET = apiRoute("/api/meetings", getHandler);
+export const POST = apiRoute("/api/meetings", change);
+export const PATCH = apiRoute("/api/meetings", change);
+export const DELETE = apiRoute("/api/meetings", change);

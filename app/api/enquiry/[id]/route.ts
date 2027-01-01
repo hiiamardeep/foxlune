@@ -1,3 +1,4 @@
+import { apiRoute } from "../../../lib/api-route";
 import { database } from "../../../lib/db";
 import { isAdmin, unauthorized } from "../../../lib/admin";
 import { stages, projects, closed, money, stamp } from "../../../lib/crm";
@@ -8,7 +9,7 @@ const problem = (error: string, status = 400) => Response.json({ error }, { stat
 const missing = () => problem("Enquiry not found.", 404);
 const conflict = () => problem("This lead changed in another tab. Reopen it to see the latest details.", 409);
 
-export async function GET(_request: Request, { params }: Context) {
+async function getHandler(_request: Request, { params }: Context) {
   if (!(await isAdmin())) return unauthorized();
   const { id } = await params;
   const enquiry = await database().enquiry.findUnique({ where: { id }, include: details });
@@ -17,7 +18,7 @@ export async function GET(_request: Request, { params }: Context) {
     : missing();
 }
 
-export async function PATCH(request: Request, { params }: Context) {
+async function patchHandler(request: Request, { params }: Context) {
   if (!(await isAdmin())) return unauthorized();
   if (!request.headers.get("content-type")?.startsWith("application/json"))
     return new Response(null, { status: 415 });
@@ -144,3 +145,6 @@ export async function PATCH(request: Request, { params }: Context) {
     return problem("Unable to save changes. Please retry.", 503);
   }
 }
+
+export const GET = apiRoute("/api/enquiry/[id]", getHandler);
+export const PATCH = apiRoute("/api/enquiry/[id]", patchHandler);

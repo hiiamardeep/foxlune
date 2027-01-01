@@ -34,8 +34,13 @@ export function imagePath(key: string, suffix = "webp") {
 }
 export function visibleContent(site: Catalogue) {
   const { websites, marketingPlans } = site;
+  const hidden = new Set([
+    ...site.articles.filter((a) => !a.published).map((a) => "/blog/" + a.slug),
+    ...site.work.filter((p) => p.visible === false).map((p) => "/portfolio/" + p.slug),
+  ]);
   return {
     ...site,
+    seo: site.seo.filter((item) => !hidden.has(item.path)),
     services: site.services.map((s) => {
       if (s.slug === "web-development") return { ...s, price: "From ₹" + websites[0].price };
       if (s.slug === "digital-marketing")

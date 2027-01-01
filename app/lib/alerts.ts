@@ -1,3 +1,4 @@
+import { report } from "./diagnostics";
 import { absolute } from "./origin";
 import { after } from "next/server";
 import { database } from "./db";
@@ -48,7 +49,11 @@ async function deliver() {
         text:
           "You have a new website enquiry. Sign in to review it and schedule a follow-up.\n\n" + dashboard,
       }),
-    }).catch(() => null);
+    }).catch((error) => {
+      report("alert.delivery.failed", error);
+      return null;
+    });
+    if (response && !response.ok) report("alert.delivery.rejected", undefined, { status: response.status });
     if (response?.ok)
       await db.enquiryAlert.update({ where: { enquiryId }, data: { acceptedAt: new Date() } });
   }
@@ -60,8 +65,8 @@ export function processAlerts() {
     after(async () => {
       try {
         await deliver();
-      } catch {
-        console.error("Enquiry notification queue unavailable");
+      } catch (error) {
+        report("alert.queue.failed", error);
       }
     });
 }

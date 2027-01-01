@@ -1,10 +1,11 @@
+import { apiRoute } from "../../../lib/api-route";
 import { randomBytes } from "node:crypto";
 import { database } from "../../../lib/db";
 import { digest, isAdmin, unauthorized } from "../../../lib/admin";
 import { json, log, problem, readInput } from "../../../lib/billing-server";
 import { absolute } from "../../../lib/origin";
 
-export async function POST(request: Request) {
+async function postHandler(request: Request) {
   if (!(await isAdmin())) return unauthorized();
   const { action, enquiryId } = (await readInput(request)) ?? {};
   if (!["invite", "revoke"].includes(action) || typeof enquiryId !== "string")
@@ -27,3 +28,5 @@ export async function POST(request: Request) {
     return json({ link: absolute("/portal") + "#" + token, expiresAt: data.expiresAt });
   });
 }
+
+export const POST = apiRoute("/api/billing/access", postHandler);
