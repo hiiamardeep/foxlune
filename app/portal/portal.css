@@ -1,0 +1,31 @@
+.client-space>header {background:var(--navy);color:white}
+.client-space>header>div,.portal-body {width:min(91%,1040px);margin:auto;overflow-wrap:anywhere}
+.client-space>header>div {min-height:78px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.client-space>header :is(button,span) {display:flex;gap:9px;align-items:center;font-size:13px}
+.client-space .wordmark {font-size:26px}
+.portal-entry {min-height:calc(100svh - 78px);padding:35px 5%;display:grid;place-items:center;background:linear-gradient(90deg,#050d1c59,transparent),#050c17 url("/images/moonrise.webp") 78% center / cover}
+.portal-entry form {display:grid;gap:20px;padding:clamp(23px,4vw,42px);background:white;border-radius:23px;width:min(100%,445px);box-shadow:0 30px 70px #0003}
+.portal-entry form>span {display:grid;place-items:center;width:43px;height:43px;background:#fff1e7;color:#c74e10;border-radius:14px}
+.portal-entry button {min-height:48px}
+.portal-body {padding:clamp(28px,4vw,50px) 0 80px;display:grid;gap:26px;grid-template-columns:minmax(0,1fr)}
+.portal-body>.bill-line small,.project-progress small {font-size:11px;letter-spacing:.14em;font-weight:700}
+.client-space .project-progress {padding:clamp(20px,3vw,32px);border-radius:20px;background:linear-gradient(94deg,#0b172c 23%,#0b172c80),#0b172c url("/images/moonrise.webp") 85% 44% / cover;color:white}
+.client-space .project-progress small {color:#ffa263}
+.project-progress h2 {font-size:clamp(21px,2.3vw,32px);margin:9px 0}
+.client-space .project-progress p {color:#e6e9f2}
+.project-progress ol {display:flex;gap:10px;flex-wrap:wrap;margin-top:25px}
+.project-progress li {display:flex;align-items:center;gap:8px;padding:8px 14px 8px 9px;border-radius:20px;background:#071125c9;color:#b6c2d2;font-size:13px}
+.project-progress li span {display:grid;place-items:center;width:22px;height:22px;background:#ffffff22;border-radius:50%;font-size:12px}
+.project-progress li.done {color:white}
+.project-progress li.done span {background:var(--accent);color:#0b162a}
+.project-progress li[aria-current] {outline:1px solid var(--accent)}
+.client-docs {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(410px,100%),1fr));gap:20px;align-items:start}
+.client-docs article {background:white;border-radius:18px;border:1px solid var(--edge);box-shadow:0 4px 12px #12213905;min-width:0}
+.client-docs .bill-view {border:0;padding:clamp(20px,3vw,30px)}
+.client-docs .bill-actions {border-top:1px solid var(--edge);padding:20px clamp(20px,3vw,30px)}
+@media(max-width:600px) {
+ .project-progress ol {display:grid;gap:6px}
+ .project-progress li {max-width:180px}
+ .client-space .wordmark {font-size:22px}
+ .client-space .wordmark img {width:32px}
+}

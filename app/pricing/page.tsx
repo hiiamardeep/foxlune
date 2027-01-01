@@ -18,11 +18,12 @@ export default function PricingPage() {
             Plan your <em>budget.</em>
           </>
         }
-        body="Compare monthly marketing plans and one-time website builds. We’ll confirm the scope, costs and schedule in writing before you commit."
+        body="Compare monthly marketing plans and website builds, or request an estimate for a Flutter app. We’ll confirm the scope, costs and schedule in writing before you commit."
       >
         <div className="filters jump">
           <a href="#digital-marketing">Marketing plans</a>
           <a href="#web-development">Websites</a>
+          <a href="#mobile-app-development">Flutter apps</a>
           <a href="#it-solutions">IT solutions</a>
         </div>
       </Intro>
@@ -89,6 +90,26 @@ export default function PricingPage() {
               testing and handover.
             </p>
             <Button href={quote("it-solutions")} />
+          </div>
+        </div>
+      </section>
+      <section className="wrap section split" id="mobile-app-development">
+        <div>
+          <Label>Custom pricing</Label>
+          <h2>
+            Flutter <em>apps.</em>
+          </h2>
+        </div>
+        <div>
+          <p className="lead">
+            Tell us what people should do in your app, which platforms you need and what systems you already
+            use. We’ll estimate design, development, testing and release separately.
+          </p>
+          <div className="actions">
+            <Button href={quote("mobile-app-development", "Flutter App Development")}>
+              Request an app quote
+            </Button>
+            <TextLink href="/services/mobile-app-development">Explore Flutter services</TextLink>
           </div>
         </div>
       </section>

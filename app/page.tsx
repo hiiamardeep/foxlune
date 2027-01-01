@@ -24,8 +24,8 @@ export default function HomePage() {
               by <em>design.</em>
             </h1>
             <p className="lead">
-              We build websites, run local marketing campaigns and connect the tools that keep Kerala
-              businesses moving.
+              We build websites and Flutter apps, run local marketing campaigns and connect the tools that
+              keep Kerala businesses moving.
             </p>
             <div className="actions">
               <Button>Start a project</Button>

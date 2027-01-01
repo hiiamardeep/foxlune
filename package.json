@@ -14,6 +14,8 @@
     "predev": "prisma generate"
   },
   "dependencies": {
+    "@expo-google-fonts/noto-sans": "^0.4.2",
+    "@expo-google-fonts/noto-sans-malayalam": "^0.4.2",
     "@fontsource-variable/inter": "^5.2.0",
     "@fontsource-variable/manrope": "^5.2.0",
     "@fontsource/instrument-serif": "^6.0.1",
@@ -22,12 +24,14 @@
     "iron-session": "^8.0.4",
     "lucide-react": "^1.98.0",
     "next": "^16.5.3",
+    "pdfkit": "^0.21.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^24.0.0",
+    "@types/pdfkit": "^0.17.7",
     "@types/react": "19.3.4",
     "dotenv": "^17.2.0",
     "postcss": "^8.5.35",

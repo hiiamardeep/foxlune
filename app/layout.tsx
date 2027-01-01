@@ -17,7 +17,7 @@ export const metadata = {
   verification: { google: process.env.GOOGLE_SITE_VERIFICATION?.trim() || undefined },
   title: { default: "Foxlune — Digital agency in Kozhikode, Kerala", template: "%s | Foxlune" },
   description:
-    "Digital marketing, web development and IT solutions for small businesses and startups. Based in Kozhikode, Kerala, India.",
+    "Digital marketing, websites, Flutter apps and IT solutions for small businesses and startups. Based in Kozhikode, Kerala, India.",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
@@ -35,7 +35,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             <div className="foot-nav">
               <div>
                 <Brand />
-                <p>Digital marketing, web development and IT solutions for growing businesses.</p>
+                <p>Digital marketing, websites, Flutter apps and IT solutions for growing businesses.</p>
                 <span className="location">
                   <MapPin size={16} /> Kozhikode, Kerala, India
                 </span>
@@ -58,6 +58,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
               <div>
                 <h3>Get started</h3>
                 <Link href="/pricing">Pricing</Link>
+                <a href="/portal">Client portal</a>
                 <Link href="/contact">
                   Get a free quote <ArrowUpRight size={15} />
                 </Link>

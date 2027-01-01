@@ -19,35 +19,35 @@ export const pages: PageInfo[] = [
     name: "Home",
     title: "Digital Marketing Agency in Kozhikode, Kerala",
     description:
-      "Grow your business with Foxlune in Kozhikode. Explore local SEO, social media marketing, web development and IT solutions for small teams.",
+      "Grow your business with Foxlune in Kozhikode. Explore local SEO, social media marketing, websites, Flutter apps and IT solutions for small teams.",
   },
   {
     path: "/services",
     name: "Services",
-    title: "Digital Marketing, Web Development & IT Services",
+    title: "Digital Marketing, Web, Mobile App & IT Services",
     description:
-      "Explore Foxlune’s services for Kerala businesses. Compare what’s included, timelines and starting prices for marketing, websites and IT projects.",
+      "Explore Foxlune’s services for Kerala businesses. Compare what’s included, timelines and starting prices for marketing, websites, mobile apps and IT projects.",
   },
   {
     path: "/about",
     name: "About",
     title: "About Our Digital Agency in Kozhikode",
     description:
-      "Meet Foxlune, a Kozhikode studio helping small businesses and startups with marketing, websites and IT. See how we plan and deliver projects.",
+      "Meet Foxlune, a Kozhikode studio helping small businesses and startups with marketing, websites, Flutter apps and IT. See how we plan and deliver projects.",
   },
   {
     path: "/contact",
     name: "Contact",
     title: "Contact Foxlune in Kozhikode for a Free Quote",
     description:
-      "Tell our Kerala team about your website, marketing or IT project. Share your goals and budget to request a free quote from Foxlune.",
+      "Tell our Kerala team about your website, mobile app, marketing or IT project. Share your goals and budget to request a free quote from Foxlune.",
   },
   {
     path: "/pricing",
     name: "Pricing",
-    title: "Website & Digital Marketing Pricing in Kerala",
+    title: "Website, Flutter App & Marketing Pricing in Kerala",
     description:
-      "Compare marketing packages, website costs and estimated delivery times in rupees. Find a starting price or ask Foxlune for a custom estimate.",
+      "Compare marketing packages, website costs and custom Flutter app quotes. Find a starting price or ask Foxlune for a custom estimate.",
   },
   {
     path: "/industries",
@@ -76,7 +76,10 @@ export const pages: PageInfo[] = [
       {
         path,
         name: service.name,
-        title: service.name + (service.slug === "digital-marketing" ? " Agency" : "") + " in Kozhikode",
+        title:
+          (service.slug === "mobile-app-development" ? "Flutter Mobile App Development" : service.name) +
+          (service.slug === "digital-marketing" ? " Agency" : "") +
+          " in Kozhikode",
         description: service.intro + " See what’s included and how to get started.",
         kind: "Service" as const,
       },

@@ -90,7 +90,7 @@ export function NewLead({ onClose, onSave }: Props) {
         </div>
         <label>
           Service requested
-          <input name="serviceRequested" maxLength={100} placeholder="Business website, local SEO…" />
+          <input name="serviceRequested" maxLength={100} placeholder="Website, Flutter app, local SEO…" />
         </label>
         <div className="row-pair">
           <label>
@@ -125,7 +125,12 @@ export function NewLead({ onClose, onSave }: Props) {
   );
 }
 
-export function LeadDetails({ id, onClose, onSave }: Props & { id: string }) {
+export function LeadDetails({
+  id,
+  onClose,
+  onSave,
+  onBilling,
+}: Props & { id: string; onBilling: () => void }) {
   const [lead, setLead] = useState<Detail>();
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -147,6 +152,7 @@ export function LeadDetails({ id, onClose, onSave }: Props & { id: string }) {
       {lead ? (
         <EditLead
           lead={lead}
+          onBilling={onBilling}
           key={lead.updatedAt}
           notice={notice}
           save={(data) => {
@@ -164,7 +170,17 @@ export function LeadDetails({ id, onClose, onSave }: Props & { id: string }) {
   );
 }
 
-function EditLead({ lead, save, notice }: { lead: Detail; save: (lead: Detail) => void; notice: string }) {
+function EditLead({
+  lead,
+  save,
+  notice,
+  onBilling,
+}: {
+  onBilling: () => void;
+  lead: Detail;
+  save: (lead: Detail) => void;
+  notice: string;
+}) {
   const [stage, setStage] = useState(lead.status);
   const [when, setWhen] = useState(lead.followUpAt ? ist(lead.followUpAt) : "");
   const [error, setError] = useState("");
@@ -231,6 +247,12 @@ function EditLead({ lead, save, notice }: { lead: Detail; save: (lead: Detail) =
         <p>{lead.message}</p>
         <p>Budget · {lead.budget || "Not specified"}</p>
         <small>{lead.reference}</small>
+        <div>
+          <button type="button" disabled={changed} className="crm-link" onClick={onBilling}>
+            Billing and client portal <ArrowRight />
+          </button>
+        </div>
+        {changed && <small>Save changes before opening billing.</small>}
       </section>
       <form className="lead-form" onSubmit={submit} onChange={dirty}>
         <div className="row-pair">

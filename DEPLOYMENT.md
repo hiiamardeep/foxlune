@@ -65,3 +65,19 @@ The footer's Analytics choices control can disable counting. Google tags stay of
 Add new guides to `app/lib/articles.ts` with an illustration in `public/images`. Service, portfolio and blog routes feed the public page list automatically. Add new standalone public pages to `app/lib/seo.ts` and include their metadata and structured data components. The build generates a separate 1200 × 630 preview for each registered page.
 
 Run `node scripts/check-seo.mjs https://foxlune.onrender.com` for read-only checks after deployment. For a local production build use `node scripts/check-seo.mjs http://127.0.0.1:36127` with the correct port and optionally pass the expected canonical HTTPS origin as a second argument. The local test checks all preview files. The isolated CRM test also exercises traffic writes and the private report.
+
+## Client portal, quotations and invoices
+
+The Phase 5 migration adds two Neon tables, `BillingDocument` and `ClientAccess`. The standard deploy command applies it. The feature uses the existing admin account, website origin and database settings. No additional keys are required.
+
+1. Open **Billing** in the dashboard and select an enquiry, or open **Billing and client portal** from a lead. Confirm the client's name, email and project before publishing.
+2. Create a quote or invoice, enter the line items in rupees, add any terms and save a draft. Check the PDF, edit the draft if necessary and select **Publish to portal**. Publishing locks the content. A voided draft stays private. A voided published document remains visible with its status.
+3. Select **Create 30-day link**. Copy the link before leaving the page and share it privately with the intended client. Anyone with the link can access this enquiry's project and published documents and respond to its open quotes until expiry. Replacing or revoking a link stops further requests with the previous link and its cookies. Downloads already saved by the recipient remain on their device. The app does not send invitations or documents by email.
+4. A client can open their link, or paste it at [Client portal](https://foxlune.onrender.com/portal). The portal shows the project stage and target date for won deals. Quotes can be accepted or declined once, through the end of the validity date in India. Decisions appear in Billing and the lead timeline. The salesperson controls the CRM stage separately.
+5. On an accepted quote, **Create invoice from quote** makes one draft invoice with the same line items. Review its due date and enter invoice-specific payment terms. **Mark as paid** records full receipt manually. **Undo payment** reopens the invoice. Billing totals reflect these records independently of the CRM's deal values. No funds are collected. Documents use INR, with rates stored in integer paise. The app does not calculate GST or process partial payments.
+
+The invitation code travels in the URL fragment and is cleared from the address bar on opening. The portal uses an HTTP-only cookie scoped to its API. Neon holds a digest of the access code. Portal requests and PDF downloads check the grant and its expiry. Keep links out of logs, tickets and analytics. See the [OWASP session management guide](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html) for background.
+
+The [Flutter service](https://foxlune.onrender.com/services/mobile-app-development) uses custom pricing. Edit the service catalogue and Courtly concept in `app/lib/studio.ts` and pricing copy in `app/pricing/page.tsx`.
+
+Run `node --test scripts/check-crm.mjs scripts/check-billing.mjs` using the disposable local setup described above. Optionally set `PDF_TEST_DIR` to an existing temporary directory for synthetic quotation, invoice and multi-page samples. Production checks use the read-only SEO script.

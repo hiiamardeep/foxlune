@@ -17,7 +17,7 @@ export default function ServicesPage() {
             Our <em>services.</em>
           </>
         }
-        body="Our digital marketing agency in Kozhikode helps you reach local customers, build a website and follow up on enquiries. Start with one service or combine them in a single brief."
+        body="Our digital marketing agency in Kozhikode helps you reach local customers, build websites and mobile apps, and follow up on enquiries. Start with one service or combine them in a single brief."
       />
       <div className="wrap below">
         <ServiceCards />
@@ -43,7 +43,7 @@ export default function ServicesPage() {
         items={[
           [
             "Which service should I start with?",
-            "If people can’t find you, start with marketing. If visitors leave without enquiring, start with your website. If follow-up takes too long, we can review your internal tools.",
+            "If people can’t find you, start with marketing. If visitors leave without enquiring, start with your website. If customers need repeat bookings on the go, explore a Flutter app. If follow-up takes too long, we can review your internal tools.",
           ],
           [
             "Can I combine services?",

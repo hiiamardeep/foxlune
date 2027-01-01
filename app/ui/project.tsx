@@ -7,7 +7,25 @@ export function Artwork({ project }: { project: Project }) {
   const { art, name } = project;
   return (
     <div aria-hidden className={"artwork " + art}>
-      {art === "tide" ? (
+      {art === "courtly" ? (
+        <div className="court-demo">
+          <div className="court-phone">
+            <b>◈ Courtly</b>
+            <strong>Book a court</strong>
+            <div className="court-photo">
+              <i />
+            </div>
+            <b>Indoor court 02</b>
+            <span>Today · Badminton</span>
+            <div className="court-times">
+              <span>5 pm</span>
+              <span>6 pm</span>
+              <span>7 pm</span>
+            </div>
+            <strong>Reserve court ↗</strong>
+          </div>
+        </div>
+      ) : art === "tide" ? (
         <div className="mini-site">
           <Image src="/images/tide.webp" alt="" fill unoptimized />
           <div className="mini-nav">

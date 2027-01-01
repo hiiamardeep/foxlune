@@ -27,6 +27,8 @@ model Enquiry {
   targetDate       DateTime? @db.Date
   activity         EnquiryActivity[]
   alert            EnquiryAlert?
+  access           ClientAccess?
+  documents        BillingDocument[]
   createdAt        DateTime @default(now())
   updatedAt        DateTime @updatedAt
 
@@ -137,4 +139,49 @@ model DailyTraffic {
   quoteClicks Int      @default(0)
 
   @@id([day, path])
+}
+
+// Only a digest of the project-specific, revocable invitation is stored.
+model ClientAccess {
+  enquiryId String   @id
+  enquiry   Enquiry  @relation(fields: [enquiryId], references: [id], onDelete: Cascade)
+  tokenHash String   @unique
+  expiresAt DateTime
+}
+
+enum DocumentKind {
+  Quote
+  Invoice
+}
+
+enum DocumentState {
+  Draft
+  Issued
+  Accepted
+  Declined
+  Paid
+  Void
+}
+
+model BillingDocument {
+  id          String        @id @default(uuid())
+  number      Int           @unique @default(autoincrement())
+  enquiryId   String
+  enquiry     Enquiry       @relation(fields: [enquiryId], references: [id], onDelete: Restrict)
+  kind        DocumentKind
+  status      DocumentState @default(Draft)
+  title       String        @db.VarChar(150)
+  items       Json
+  notes       String
+  dueDate     DateTime      @db.Date
+  createdAt   DateTime      @default(now())
+  issuedAt    DateTime?
+  decidedAt   DateTime?
+  paidAt      DateTime?
+  version     Int           @default(1)
+  quoteId     String?       @unique
+  quote       BillingDocument? @relation("Conversion", fields: [quoteId], references: [id], onDelete: Restrict)
+  invoice     BillingDocument? @relation("Conversion")
+
+  @@index([enquiryId, createdAt])
 }

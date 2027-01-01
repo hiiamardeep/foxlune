@@ -30,7 +30,7 @@ export default function AboutPage() {
             <Label>Our approach</Label>
             <h2>
               One team, <br />
-              <em>three disciplines.</em>
+              <em>four disciplines.</em>
             </h2>
           </div>
           <div>
@@ -38,8 +38,8 @@ export default function AboutPage() {
               Someone sees your post, visits your website and asks for a quote. What happens next?
             </p>
             <p className="copy">
-              At Foxlune, we work on each step of that journey. We plan the campaign, build the page and
-              connect the form to your team’s tools so someone can follow up.
+              At Foxlune, we work on each step of that journey. We plan the campaign, build the website or
+              mobile app and connect the form to your team’s tools so someone can follow up.
             </p>
             <p className="copy">
               We agree on a budget up front and choose a practical way to measure the work, from bookings and

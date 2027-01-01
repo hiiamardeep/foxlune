@@ -16,7 +16,7 @@ export default function PortfolioPage() {
             Our <em>work.</em>
           </>
         }
-        body="Six concept projects for businesses in Kerala. Explore the brief, the design and how we’d measure success for each one."
+        body="Concept projects for businesses in Kerala. Explore the brief, the design and how we’d measure success for each one."
       />
       <section className="wrap below" aria-label="Portfolio concepts">
         <Gallery />

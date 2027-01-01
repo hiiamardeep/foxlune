@@ -14,7 +14,7 @@ async function get(path, status = 200, method = "GET") {
 }
 const robots = await (await get("/robots.txt")).text();
 assert(robots.includes("Sitemap: " + expected + "/sitemap.xml"));
-for (const path of ["/api/", "/dashboard", "/login"]) assert(robots.includes("Disallow: " + path));
+for (const path of ["/api/", "/dashboard", "/portal", "/login"]) assert(robots.includes("Disallow: " + path));
 const xml = await (await get("/sitemap.xml")).text();
 const urls = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]));
 assert(urls.length > 40);
@@ -28,7 +28,7 @@ const canonical = (html) => new URL(html.match(/<link rel="canonical" href="([^"
 for (const url of urls) {
   const { pathname: path } = url;
   assert.equal(url.href, expected + path);
-  assert(!/^\/(api|dashboard|health|login|share)/.test(path));
+  assert(!/^\/(api|dashboard|health|login|portal|share)/.test(path));
   const html = await (await get(path)).text();
   assert.equal(canonical(html), url.href);
   const head = html.split("</head>")[0];
@@ -60,7 +60,7 @@ for (const url of urls) {
   }
   for (const [, href] of html.matchAll(/<a [^>]*?href="(\/[^"]*)"/g)) {
     const link = new URL(href, base).pathname;
-    if (link !== "/login") assert(paths.includes(link), path + " links to " + link);
+    if (link !== "/login" && link !== "/portal") assert(paths.includes(link), path + " links to " + link);
     linked.add(link);
   }
   images.add(image.pathname);
@@ -92,3 +92,12 @@ console.log(
   paths.filter((p) => p.startsWith("/blog/")).length,
   "articles. Confirmed sitemap, robots, structured data, internal links, private reports, health and contact prefill.",
 );
+assert((await (await get("/portal")).text()).includes("noindex"));
+await get("/api/billing", 401);
+await get("/api/portal", 401);
+assert(paths.includes("/services/mobile-app-development/flutter-app-development"));
+const appForm = await (
+  await get("/contact?service=mobile-app-development&interest=Flutter+App+Development")
+).text();
+assert.match(appForm, /selected="">Flutter App Development/);
+console.log("OK private portal, billing endpoints and Flutter quote prefill");

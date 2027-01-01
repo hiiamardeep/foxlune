@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useCallback } from "react";
 import {
   Bell,
+  ReceiptText,
   Settings2,
   RefreshCw,
   CalendarClock,
@@ -20,6 +21,7 @@ import {
   SlidersHorizontal,
   ArrowDownWideNarrow,
 } from "lucide-react";
+import { Billing } from "./billing";
 import { Brand } from "../ui/brand";
 import { type Lead, stages, projects, closed, serviceName, ist, stamp, due, money } from "../lib/crm";
 import { request } from "./client";
@@ -30,6 +32,7 @@ const sections = [
   { label: "Enquiries", icon: Inbox },
   { label: "Follow-ups", icon: CalendarClock },
   { label: "Clients", icon: UsersRound },
+  { label: "Billing", icon: ReceiptText },
   { label: "Reports", icon: ChartNoAxesCombined },
   { label: "Settings", icon: Settings2 },
 ] as const;
@@ -42,6 +45,7 @@ const dueSort = (a: Lead, b: Lead) =>
 const pageSize = 12;
 
 export default function Dashboard() {
+  const [billingLead, setBillingLead] = useState("");
   const [page, setPage] = useState<Page>("Enquiries");
   const [panel, setPanel] = useState<Panel>(null);
   const [nav, setNav] = useState(false);
@@ -98,6 +102,7 @@ export default function Dashboard() {
     window.scrollTo({ top: 0, behavior: "instant" });
     setNav(false);
     setPage(next);
+    setBillingLead("");
     setSearch("");
     setStatus("All");
     setOffset(0);
@@ -251,9 +256,11 @@ export default function Dashboard() {
                     ? "Review scheduled calls and replies in India Standard Time."
                     : client
                       ? "Track won deals and project delivery."
-                      : page === "Reports"
-                        ? "Sales performance across all enquiries."
-                        : "Manage workspace alerts and account access."}
+                      : page === "Billing"
+                        ? "Prepare quotes, track invoices and manage client access."
+                        : page === "Reports"
+                          ? "Sales performance across all enquiries."
+                          : "Manage workspace alerts and account access."}
               </p>
             </div>
             {page === "Enquiries" && (
@@ -290,6 +297,8 @@ export default function Dashboard() {
           )}
           {!loaded ? (
             !error && <p role="status">Loading workspace…</p>
+          ) : page === "Billing" ? (
+            <Billing leads={leads} initial={billingLead} now={now} />
           ) : page === "Reports" ? (
             <Reports leads={leads} now={now} />
           ) : page === "Settings" ? (
@@ -458,7 +467,18 @@ export default function Dashboard() {
         </div>
       </main>
       {panel?.show === "new" && <NewLead onClose={close} onSave={saved} />}
-      {panel?.show === "lead" && <LeadDetails onClose={close} id={panel.id} onSave={saved} />}
+      {panel?.show === "lead" && (
+        <LeadDetails
+          onBilling={() => {
+            close();
+            navigate("Billing");
+            setBillingLead(panel.id);
+          }}
+          onClose={close}
+          id={panel.id}
+          onSave={saved}
+        />
+      )}
       {panel?.show === "alerts" && (
         <Drawer title="Notifications" onClose={close}>
           <div className="alert-list">
