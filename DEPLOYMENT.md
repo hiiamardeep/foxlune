@@ -62,7 +62,7 @@ The footer's Analytics choices control can disable counting. Google tags stay of
 
 ### Publishing and checks
 
-Add new guides to `app/lib/articles.ts` with an illustration in `public/images`. Service, portfolio and blog routes feed the public page list automatically. Add new standalone public pages to `app/lib/seo.ts` and include their metadata and structured data components. The build generates a separate 1200 × 630 preview for each registered page.
+Use Website → Blog in the dashboard to publish guides. Published service, portfolio and blog routes feed the sitemap and traffic allowlist automatically. Add new standalone public routes to `app/lib/seo.ts` and include their metadata and structured data components. Social previews are generated on demand at 1200 × 630 and cached.
 
 Run `node scripts/check-seo.mjs https://foxlune.onrender.com` for read-only checks after deployment. For a local production build use `node scripts/check-seo.mjs http://127.0.0.1:36127` with the correct port and optionally pass the expected canonical HTTPS origin as a second argument. The local test checks all preview files. The isolated CRM test also exercises traffic writes and the private report.
 
@@ -78,6 +78,20 @@ The Phase 5 migration adds two Neon tables, `BillingDocument` and `ClientAccess`
 
 The invitation code travels in the URL fragment and is cleared from the address bar on opening. The portal uses an HTTP-only cookie scoped to its API. Neon holds a digest of the access code. Portal requests and PDF downloads check the grant and its expiry. Keep links out of logs, tickets and analytics. See the [OWASP session management guide](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html) for background.
 
-The [Flutter service](https://foxlune.onrender.com/services/mobile-app-development) uses custom pricing. Edit the service catalogue and Courtly concept in `app/lib/studio.ts` and pricing copy in `app/pricing/page.tsx`.
+The [Flutter service](https://foxlune.onrender.com/services/mobile-app-development) uses custom pricing. Edit the service and Courtly concept under Website → Services and Website → Portfolio.
 
 Run `node --test scripts/check-crm.mjs scripts/check-billing.mjs` using the disposable local setup described above. Optionally set `PDF_TEST_DIR` to an existing temporary directory for synthetic quotation, invoice and multi-page samples. Production checks use the read-only SEO script.
+
+## Website and workspace
+
+The standard deploy applies `20270101054500_studio` to Neon. It adds a nullable delivery cost and creates SiteEdition, SiteImage and Meeting. No additional credentials or Render disk are needed. Keep the database available to the web service. The public site reads the published content from Neon and caches it between requests.
+
+- Sign in at [the dashboard](https://foxlune.onrender.com/dashboard) and choose **Website**. The initial services, pricing, portfolio concepts, articles and FAQs come from the bundled catalogue. The first save creates a complete edition in Neon. Subsequent releases preserve the saved edition. If another tab makes a change, reopen Website and reapply your changes to the latest edition.
+- New services, offerings, packages, FAQ updates and SEO edits go live on save. Existing URL slugs stay fixed. Leave Publish article unchecked for a draft. Portfolio entries and testimonials have separate visibility controls. Use the concept label for sample work. Restoring automatic SEO removes a page’s custom title and description.
+- Upload still JPEG, PNG or WebP covers up to 5 MB and 24 megapixels. The server stores an optimized JPEG in Neon. Use images suitable for public release. Previously published images can remain in browser or social platform caches. Replaced and abandoned uploads remain in the database.
+- Pipeline moves update the lead history. Marking a deal Won creates its project. Closing a deal clears its pending follow-up. Use Projects to set the name, deadline, delivery stage and delivery cost. Every card also has a stage selector.
+- Calendar uses India Standard Time. Meetings are internal and send no invites. The calendar also shows open follow-ups, unfinished projects with deadlines and issued invoice due dates.
+- Reports use payments recorded against invoices by month in India. Reversing payment removes that invoice from receipts. Outstanding includes issued invoices and excludes drafts, paid and void invoices. Profit is received cash minus entered delivery costs, before overhead. Set the cost once per lead in whole rupees. A blank cost leaves the service’s profit and margin unreported.
+- Use the toolbar or Ctrl/Command + K to search. The theme toggle remembers the choice on this browser.
+
+Run `node --test scripts/check-crm.mjs scripts/check-billing.mjs` and then `node --test scripts/check-workspace.mjs` with `CRM_TEST_PORT` and `CRM_TEST_PASSWORD` set for a local production preview. Use a disposable database with email delivery disabled. These tests write sample records and temporarily change the local website.

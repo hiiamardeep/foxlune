@@ -1,7 +1,7 @@
 import { Structured } from "../ui/structured";
 import { pageMetadata } from "../lib/seo";
 import { Button, Label, Process, Callout, TextLink } from "../ui/shared";
-export const metadata = pageMetadata("/about");
+export const generateMetadata = () => pageMetadata("/about");
 export default function AboutPage() {
   return (
     <main className="studio">

@@ -3,6 +3,12 @@
 import { useEffect, useRef, useState, useCallback } from "react";
 import {
   Bell,
+  Columns3,
+  FolderKanban,
+  CalendarDays,
+  Globe,
+  Sun,
+  Moon,
   ReceiptText,
   Settings2,
   RefreshCw,
@@ -21,6 +27,10 @@ import {
   SlidersHorizontal,
   ArrowDownWideNarrow,
 } from "lucide-react";
+import { Content } from "./content";
+import { Board } from "./board";
+import { Calendar } from "./calendar";
+import { Documents, Financials, Finder } from "./insights";
 import { Billing } from "./billing";
 import { Brand } from "../ui/brand";
 import { type Lead, stages, projects, closed, serviceName, ist, stamp, due, money } from "../lib/crm";
@@ -30,14 +40,18 @@ import { LeadDetails, NewLead, Drawer } from "./lead";
 
 const sections = [
   { label: "Enquiries", icon: Inbox },
+  { label: "Pipeline", icon: Columns3 },
   { label: "Follow-ups", icon: CalendarClock },
   { label: "Clients", icon: UsersRound },
+  { label: "Projects", icon: FolderKanban },
+  { label: "Calendar", icon: CalendarDays },
   { label: "Billing", icon: ReceiptText },
   { label: "Reports", icon: ChartNoAxesCombined },
+  { label: "Website", icon: Globe },
   { label: "Settings", icon: Settings2 },
 ] as const;
 type Page = (typeof sections)[number]["label"];
-type Panel = { show: "lead"; id: string } | { show: "new" | "alerts" } | null;
+type Panel = { show: "lead"; id: string } | { show: "new" | "alerts" | "search" } | null;
 const dueSort = (a: Lead, b: Lead) =>
   a.followUpAt && b.followUpAt
     ? a.followUpAt.localeCompare(b.followUpAt)
@@ -45,6 +59,38 @@ const dueSort = (a: Lead, b: Lead) =>
 const pageSize = 12;
 
 export default function Dashboard() {
+  const [dark, setDark] = useState(false);
+  const [documentId, setDocumentId] = useState("");
+  const [billingVisit, setBillingVisit] = useState(0);
+  useEffect(() => {
+    try {
+      setDark(localStorage.getItem("foxlune-theme") === "dark");
+    } catch {}
+    const shortcut = (e: KeyboardEvent) => {
+      if (
+        (e.ctrlKey || e.metaKey) &&
+        e.key.toLowerCase() === "k" &&
+        !document.querySelector("dialog[open]")
+      ) {
+        e.preventDefault();
+        setNav(false);
+        setPanel({ show: "search" });
+      }
+    };
+    window.addEventListener("keydown", shortcut);
+    return () => window.removeEventListener("keydown", shortcut);
+  }, []);
+  function toggleTheme() {
+    setDark(!dark);
+    try {
+      localStorage.setItem("foxlune-theme", dark ? "light" : "dark");
+    } catch {}
+  }
+  function invoice(id: string) {
+    setPanel(null);
+    navigate("Billing");
+    setDocumentId(id);
+  }
   const [billingLead, setBillingLead] = useState("");
   const [page, setPage] = useState<Page>("Enquiries");
   const [panel, setPanel] = useState<Panel>(null);
@@ -102,7 +148,9 @@ export default function Dashboard() {
     window.scrollTo({ top: 0, behavior: "instant" });
     setNav(false);
     setPage(next);
+    if (next === "Billing") setBillingVisit((n) => n + 1);
     setBillingLead("");
+    setDocumentId("");
     setSearch("");
     setStatus("All");
     setOffset(0);
@@ -174,6 +222,7 @@ export default function Dashboard() {
   return (
     <div
       className="workspace desk"
+      data-theme={dark ? "dark" : "light"}
       onKeyDown={(e) => {
         if (e.key === "Escape") setNav(false);
       }}
@@ -225,7 +274,23 @@ export default function Dashboard() {
           </span>
           <b>{page}</b>
           <div className="toolbar-end">
-            <time>{now ? stamp(now) : ""}</time>
+            <button
+              className="square global-search"
+              aria-label="Search workspace"
+              title="Search workspace (Ctrl or ⌘ K)"
+              onClick={() => setPanel({ show: "search" })}
+            >
+              <Search />
+              <span>Search</span>
+              <kbd>Ctrl / ⌘ K</kbd>
+            </button>
+            <button
+              className="square"
+              aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
+              onClick={toggleTheme}
+            >
+              {dark ? <Sun /> : <Moon />}
+            </button>
             <button className="square" disabled={busy} aria-label="Refresh enquiries" onClick={refresh}>
               <RefreshCw />
             </button>
@@ -250,20 +315,28 @@ export default function Dashboard() {
             <div>
               <h1>{page}</h1>
               <p>
-                {page === "Enquiries"
-                  ? "Manage leads from first contact to signed work."
-                  : follow
-                    ? "Review scheduled calls and replies in India Standard Time."
-                    : client
-                      ? "Track won deals and project delivery."
-                      : page === "Billing"
-                        ? "Prepare quotes, track invoices and manage client access."
-                        : page === "Reports"
-                          ? "Sales performance across all enquiries."
-                          : "Manage workspace alerts and account access."}
+                {page === "Website"
+                  ? "Manage public pages, pricing and search results."
+                  : page === "Calendar"
+                    ? "Plan meetings and track due dates in India Standard Time."
+                    : page === "Pipeline"
+                      ? "Drag a lead to a stage or choose a stage on its card. Closing a deal clears its follow-up."
+                      : page === "Projects"
+                        ? "Manage delivery for won deals. Move a card or open it to edit its deadline and cost."
+                        : page === "Enquiries"
+                          ? "Manage leads from first contact to signed work."
+                          : follow
+                            ? "Review scheduled calls and replies in India Standard Time."
+                            : client
+                              ? "Track won deals and project delivery."
+                              : page === "Billing"
+                                ? "Prepare quotes, track invoices and manage client access."
+                                : page === "Reports"
+                                  ? "Track collections, delivery costs and sales performance."
+                                  : "Manage workspace alerts and account access."}
               </p>
             </div>
-            {page === "Enquiries" && (
+            {(page === "Enquiries" || page === "Pipeline") && (
               <div className="page-actions">
                 <a className="crm-btn" href="/api/enquiry/export-csv" download>
                   <ArrowDownToLine />
@@ -297,10 +370,39 @@ export default function Dashboard() {
           )}
           {!loaded ? (
             !error && <p role="status">Loading workspace…</p>
+          ) : page === "Website" ? (
+            <Content />
+          ) : page === "Pipeline" || page === "Projects" ? (
+            <Board
+              key={page}
+              leads={page === "Projects" ? clients : leads}
+              delivery={page === "Projects"}
+              saved={saved}
+              open={open}
+            />
+          ) : page === "Calendar" ? (
+            <Documents now={now}>
+              {(documents) => (
+                <Calendar leads={leads} documents={documents} now={now} open={open} invoice={invoice} />
+              )}
+            </Documents>
           ) : page === "Billing" ? (
-            <Billing leads={leads} initial={billingLead} now={now} />
+            <Billing
+              key={billingVisit}
+              documentId={documentId}
+              leads={leads}
+              initial={billingLead}
+              now={now}
+            />
           ) : page === "Reports" ? (
-            <Reports leads={leads} now={now} />
+            <>
+              <Documents now={now}>
+                {(documents) => (
+                  <Financials leads={leads} documents={documents} now={now} open={open} invoice={invoice} />
+                )}
+              </Documents>
+              <Reports leads={leads} now={now} />
+            </>
           ) : page === "Settings" ? (
             <Settings email={email} leads={leads} />
           ) : (
@@ -466,6 +568,9 @@ export default function Dashboard() {
           )}
         </div>
       </main>
+      {panel?.show === "search" && (
+        <Finder leads={leads} now={now} open={open} invoice={invoice} close={close} />
+      )}
       {panel?.show === "new" && <NewLead onClose={close} onSave={saved} />}
       {panel?.show === "lead" && (
         <LeadDetails

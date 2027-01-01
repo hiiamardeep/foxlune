@@ -34,6 +34,7 @@ export async function PATCH(request: Request, { params }: Context) {
   const {
     status = current.status,
     dealValue = current.dealValue,
+    deliveryCost = current.deliveryCost,
     note = "",
     followUpAt,
     projectStage,
@@ -43,6 +44,11 @@ export async function PATCH(request: Request, { params }: Context) {
   if (!stages.includes(status)) return problem("Choose a valid stage.");
   if (dealValue !== null && (!Number.isSafeInteger(dealValue) || dealValue < 0 || dealValue > 999999999))
     return problem("Enter a whole rupee amount up to 99,99,99,999.");
+  if (
+    deliveryCost !== null &&
+    (!Number.isSafeInteger(deliveryCost) || deliveryCost < 0 || deliveryCost > 999999999)
+  )
+    return problem("Enter the delivery cost in whole rupees.");
   if (typeof note !== "string" || note.length > 4000)
     return problem("Notes can have up to 4,000 characters.");
   if (
@@ -88,6 +94,8 @@ export async function PATCH(request: Request, { params }: Context) {
   if (current.status !== status) changes.push(current.status + " → " + status);
   if (current.dealValue !== dealValue)
     changes.push(dealValue === null ? "Deal value cleared" : "Deal value " + money(dealValue));
+  if (current.deliveryCost !== deliveryCost)
+    changes.push(deliveryCost === null ? "Delivery cost cleared" : "Delivery cost " + money(deliveryCost));
   if (current.followUpAt?.getTime() !== next?.getTime())
     changes.push(
       next
@@ -121,6 +129,7 @@ export async function PATCH(request: Request, { params }: Context) {
       data: {
         status,
         dealValue,
+        deliveryCost,
         followUpAt: next,
         ...project,
         wonAt: status === "Won" ? (current.status === "Won" ? current.wonAt : new Date()) : null,

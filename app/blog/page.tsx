@@ -3,7 +3,7 @@ import { Structured } from "../ui/structured";
 import { Intro, Callout } from "../ui/shared";
 import { Cards } from "./guides";
 
-export const metadata = pageMetadata("/blog");
+export const generateMetadata = () => pageMetadata("/blog");
 export default function Blog() {
   return (
     <main className="studio">

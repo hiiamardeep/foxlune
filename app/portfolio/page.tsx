@@ -1,11 +1,13 @@
+import { getSite } from "../lib/public-site";
 import { Structured } from "../ui/structured";
 import { pageMetadata } from "../lib/seo";
 import { Callout, Intro } from "../ui/shared";
 import Gallery from "./gallery";
 
-export const metadata = pageMetadata("/portfolio");
+export const generateMetadata = () => pageMetadata("/portfolio");
 
-export default function PortfolioPage() {
+export default async function PortfolioPage() {
+  const { services, work } = await getSite();
   return (
     <main className="studio">
       <Structured path={"/portfolio"} />
@@ -16,10 +18,10 @@ export default function PortfolioPage() {
             Our <em>work.</em>
           </>
         }
-        body="Concept projects for businesses in Kerala. Explore the brief, the design and how we’d measure success for each one."
+        body="Explore our work for Kerala businesses, from the original brief to the design and results."
       />
-      <section className="wrap below" aria-label="Portfolio concepts">
-        <Gallery />
+      <section className="wrap below" aria-label="Portfolio projects">
+        <Gallery services={services.map(({ slug, name }) => ({ slug, name }))} work={work} />
       </section>
       <Callout />
     </main>

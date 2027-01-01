@@ -1,19 +1,29 @@
 import { readFile } from "node:fs/promises";
-import { pages, cardName } from "../../lib/seo";
+import { publicPages, cardName } from "../../lib/seo";
+import { database } from "../../lib/db";
 import { socialImage } from "../social-image";
+import { unstable_cache } from "next/cache";
 
-export const dynamic = "force-static";
-export const dynamicParams = false;
-export function generateStaticParams() {
-  return pages.map((p) => ({ image: cardName(p.path) }));
-}
+const render = unstable_cache(
+  async (title: string, key: string, topic: string) => {
+    const jpeg = key.startsWith("upload-")
+      ? Buffer.from((await database().siteImage.findUniqueOrThrow({ where: { id: key.slice(7) } })).jpeg)
+      : key
+        ? await readFile(process.cwd() + "/public/images/" + key + ".jpg")
+        : await readFile(process.cwd() + "/app/share/moonrise.jpg");
+    const response = socialImage(title, jpeg.toString("base64"), topic || undefined);
+    return Buffer.from(await response.arrayBuffer()).toString("base64");
+  },
+  ["studio-social-v2"],
+  { revalidate: 86400 },
+);
 
 export async function GET(_request: Request, { params }: { params: Promise<{ image: string }> }) {
   const { image } = await params;
-  const page = pages.find((p) => cardName(p.path) === image);
+  const page = (await publicPages()).find((p) => cardName(p.path) === image);
   if (!page) return new Response(null, { status: 404 });
-  const data = page.article
-    ? await readFile(process.cwd() + "/public/images/" + page.article.image + ".jpg")
-    : await readFile(process.cwd() + "/app/share/moonrise.jpg");
-  return socialImage(page.title, data.toString("base64"), page.article?.topic);
+  const encoded = await render(page.title, page.article?.image || "", page.article?.topic || "");
+  return new Response(Buffer.from(encoded, "base64"), {
+    headers: { "Content-Type": "image/png", "Cache-Control": "public, max-age=300" },
+  });
 }

@@ -1,8 +1,10 @@
+import { imagePath } from "../lib/catalogue";
 import { absolute } from "../lib/origin";
-import { pageFor, cardURL } from "../lib/seo";
+import { pageFor, cardURL, publicPages } from "../lib/seo";
 
-export function Structured({ path }: { path: string }) {
-  const { title, description, article, kind, name } = pageFor(path);
+export async function Structured({ path }: { path: string }) {
+  const pages = await publicPages();
+  const { title, description, article, kind, name } = pageFor(pages, path);
   const url = absolute(path);
   const org = { "@id": absolute("/#organization") };
   const site = { "@id": absolute("/#website") };
@@ -14,7 +16,7 @@ export function Structured({ path }: { path: string }) {
   const crumbs = ["/"];
   for (const part of path.split("/").filter(Boolean))
     crumbs.push(crumbs.at(-1)!.replace(/\/$/, "") + "/" + part);
-  const image = article ? absolute("/images/" + article.image + ".jpg") : cardURL(path);
+  const image = article ? absolute(imagePath(article.image, "jpg")) : cardURL(path);
   const graph = [
     {
       ...org,
@@ -51,7 +53,7 @@ export function Structured({ path }: { path: string }) {
             itemListElement: crumbs.map((item, i) => ({
               "@type": "ListItem",
               position: i + 1,
-              name: pageFor(item).name,
+              name: pageFor(pages, item).name,
               item: absolute(item),
             })),
           },
@@ -77,7 +79,7 @@ export function Structured({ path }: { path: string }) {
                 }
               : kind === "Service"
                 ? { serviceType: name, areaServed: place, provider: org }
-                : { creator: org, genre: "Concept project" }),
+                : { creator: org, genre: "Portfolio project" }),
           },
         ]
       : []),

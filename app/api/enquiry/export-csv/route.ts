@@ -31,6 +31,7 @@ export async function GET() {
       "Project",
       "Project Stage",
       "Target Date",
+      "Delivery Cost (INR)",
     ];
 
     // Generate CSV manually
@@ -54,6 +55,7 @@ export async function GET() {
       enquiry.projectName || "",
       enquiry.projectStage || "",
       enquiry.targetDate?.toISOString().slice(0, 10) || "",
+      enquiry.deliveryCost?.toString() || "",
     ]);
 
     const quote = (cell: string) => {

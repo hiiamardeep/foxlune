@@ -20,11 +20,21 @@ type Panel = { show: "create"; kind: Kind } | { show: "view" | "edit"; id: strin
 const label = (lead: Lead) =>
   [lead.businessName, lead.name, lead.email, lead.reference.slice(-8)].filter(Boolean).join(" · ");
 const types: Kind[] = ["Quote", "Invoice"];
-export function Billing({ leads, initial, now }: { leads: Lead[]; initial: string; now: number }) {
+export function Billing({
+  leads,
+  initial,
+  now,
+  documentId,
+}: {
+  documentId?: string;
+  leads: Lead[];
+  initial: string;
+  now: number;
+}) {
   const [data, setData] = useState<BillingData>();
   const [filter, setFilter] = useState(initial);
   const [kind, setKind] = useState("All");
-  const [panel, setPanel] = useState<Panel | null>(null);
+  const [panel, setPanel] = useState<Panel | null>(documentId ? { show: "view", id: documentId } : null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");

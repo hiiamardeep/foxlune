@@ -200,6 +200,7 @@ function EditLead({
         ...input,
         status: stage,
         updatedAt: lead.updatedAt,
+        deliveryCost: input.deliveryCost === "" ? null : Number(input.deliveryCost),
         dealValue: input.dealValue === "" ? null : Number(input.dealValue),
         followUpAt:
           !when || closed(stage)
@@ -277,6 +278,18 @@ function EditLead({
             />
           </label>
         </div>
+        <label>
+          Delivery cost (₹)
+          <input
+            name="deliveryCost"
+            type="number"
+            min="0"
+            step="1"
+            max="999999999"
+            placeholder="Leave blank if unknown"
+            defaultValue={lead.deliveryCost ?? ""}
+          />
+        </label>
         {stage === "Won" ? (
           <>
             <label>

@@ -1,8 +1,10 @@
+import { imagePath } from "../lib/catalogue";
+import { getSite } from "../lib/public-site";
 import type { ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Plus } from "lucide-react";
-import { services, type Service } from "../lib/studio";
+import { type Service } from "../lib/studio";
 
 export function Label({ children }: { children: ReactNode }) {
   return <span className="kicker">{children}</span>;
@@ -54,21 +56,13 @@ export function Intro({
         <p className="lead">{body}</p>
         {children}
       </div>
-      {art && (
-        <Image
-          src={"/images/" + art + ".webp"}
-          alt=""
-          width={510}
-          height={510}
-          unoptimized
-          className="glass"
-        />
-      )}
+      {art && <Image src={imagePath(art)} alt="" width={510} height={510} unoptimized className="glass" />}
     </section>
   );
 }
 
-export function ServiceCards() {
+export async function ServiceCards() {
+  const { services } = await getSite();
   return (
     <div className="cards">
       {services.map((s, i) => (
@@ -79,14 +73,7 @@ export function ServiceCards() {
               <ArrowUpRight />
             </span>
           </div>
-          <Image
-            src={"/images/" + s.art + ".webp"}
-            className="glass"
-            alt=""
-            width={240}
-            height={240}
-            unoptimized
-          />
+          <Image src={imagePath(s.art)} className="glass" alt="" width={240} height={240} unoptimized />
           <h3>{s.name}</h3>
           <p>{s.intro}</p>
           <span className="rate">{s.price}</span>
@@ -97,6 +84,7 @@ export function ServiceCards() {
 }
 
 export function FAQ({ items }: { items: Service["faq"] }) {
+  if (!items.length) return null;
   return (
     <section className="wrap section split faq rise">
       <div>

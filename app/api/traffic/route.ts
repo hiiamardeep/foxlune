@@ -1,9 +1,8 @@
 import { isAdmin, unauthorized } from "../../lib/admin";
 import { database } from "../../lib/db";
 import { ist } from "../../lib/crm";
-import { pages } from "../../lib/seo";
+import { publicPages } from "../../lib/seo";
 
-const paths = new Set(pages.map((page) => page.path));
 const dayInIndia = () => new Date(ist(Date.now()).slice(0, 10) + "T00:00:00Z");
 
 export async function GET() {
@@ -38,7 +37,11 @@ export async function POST(request: Request) {
     return new Response(null, { status: 204 });
   const body = await request.json().catch(() => null);
   const { path, event } = body ?? {};
-  if (!paths.has(path) || !["view", "quote"].includes(event) || Object.keys(body).length !== 2)
+  if (
+    !(await publicPages()).some((p) => p.path === path) ||
+    !["view", "quote"].includes(event) ||
+    Object.keys(body).length !== 2
+  )
     return new Response(null, { status: 400 });
   const minute = Math.floor(Date.now() / 60000);
   if (period !== minute) {

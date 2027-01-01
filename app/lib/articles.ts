@@ -1,5 +1,3 @@
-import { websites } from "./studio";
-
 export const articles = [
   {
     slug: "local-marketing-kozhikode",
@@ -64,9 +62,7 @@ export const articles = [
         title: "Compare starting prices on the same basis",
         paragraphs: [
           "Here are Foxlune’s starting prices for one-time projects. The time ranges are estimates. Domain registration and hosting are separate.",
-          ...websites.map(
-            (p) => p.name + " starts at ₹" + p.price + " and typically takes " + p.timing + ".",
-          ),
+          "{{website-prices}}",
         ],
       },
       {

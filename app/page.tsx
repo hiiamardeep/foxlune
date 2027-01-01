@@ -1,3 +1,4 @@
+import { getSite } from "./lib/public-site";
 import { Structured } from "./ui/structured";
 import { pageMetadata } from "./lib/seo";
 import { Guides } from "./blog/guides";
@@ -5,11 +6,11 @@ import Link from "next/link";
 import { ArrowDown, ArrowRight } from "lucide-react";
 import { Button, Label, ServiceCards, Process, Callout, TextLink } from "./ui/shared";
 import { ProjectCard } from "./ui/project";
-import { work } from "./lib/studio";
 
-export const metadata = pageMetadata("/");
+export const generateMetadata = () => pageMetadata("/");
 
-export default function HomePage() {
+export default async function HomePage() {
+  const { work, testimonials } = await getSite();
   return (
     <main className="studio">
       <Structured path={"/"} />
@@ -53,25 +54,46 @@ export default function HomePage() {
           <ServiceCards />
         </div>
       </section>
-      <section className="wrap section">
-        <div className="section-heading">
-          <div>
-            <Label>Portfolio</Label>
-            <h2>
-              Selected <em>work.</em>
-            </h2>
+      {work.length > 0 && (
+        <section className="wrap section">
+          <div className="section-heading">
+            <div>
+              <Label>Portfolio</Label>
+              <h2>
+                Selected <em>work.</em>
+              </h2>
+            </div>
+            <TextLink href="/portfolio">All projects</TextLink>
           </div>
-          <TextLink href="/portfolio">All projects</TextLink>
-        </div>
-        <div className="projects">
-          {work.slice(0, 2).map((p) => (
-            <ProjectCard key={p.slug} project={p} />
-          ))}
-        </div>
-      </section>
+          <div className="projects">
+            {work.slice(0, 2).map((p) => (
+              <ProjectCard key={p.slug} project={p} />
+            ))}
+          </div>
+        </section>
+      )}
       <div className="surface">
         <Process />
       </div>
+      {testimonials.length > 0 && (
+        <section className="wrap section reviews">
+          <Label>Client feedback</Label>
+          <h2>
+            In their <em>words.</em>
+          </h2>
+          <div>
+            {testimonials.map((t, i) => (
+              <figure key={i}>
+                <blockquote>“{t.quote}”</blockquote>
+                <figcaption>
+                  <strong>{t.name}</strong>
+                  {t.company && <span>{t.company}</span>}
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        </section>
+      )}
       <Guides />
       <Callout />
     </main>

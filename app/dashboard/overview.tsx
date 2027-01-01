@@ -41,7 +41,7 @@ export function Stats({ leads, now, report = false }: { leads: Lead[]; now: numb
         },
     { label: "Conversion", count: rate, caption: won.length + " won of " + leads.length, icon: Target },
     {
-      label: "Won revenue",
+      label: "Won deal value",
       count: value(won),
       caption: valued === 1 ? "1 valued deal" : valued + " valued deals",
       icon: IndianRupee,
@@ -104,7 +104,7 @@ export function Reports({ leads, now }: { leads: Lead[]; now: number }) {
             <span>Service</span>
             <span>Leads</span>
             <span>Won</span>
-            <span>Revenue</span>
+            <span>Deal value</span>
           </div>
           {Array.from(services)
             .sort((a, b) => b[1].value - a[1].value)
@@ -120,8 +120,8 @@ export function Reports({ leads, now }: { leads: Lead[]; now: number }) {
         </section>
       </div>
       <p className="hint">
-        All time. Conversion is the share of leads marked Won. Revenue and pipeline totals use the deal values
-        you enter. They exclude unvalued deals and don’t track payments.
+        All time. Conversion is the share of leads marked Won. Won and pipeline totals use the deal values you
+        enter. They exclude unvalued deals and don’t track payments.
       </p>
       <Traffic leads={leads} now={now} />
     </>

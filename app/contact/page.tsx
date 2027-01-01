@@ -1,15 +1,18 @@
+import { projectChoice } from "../lib/catalogue";
+import { getSite } from "../lib/public-site";
 import { Structured } from "../ui/structured";
 import { pageMetadata } from "../lib/seo";
 import { Clock3, MapPin, FileText } from "lucide-react";
-import { marketingPlans, services, websites, work } from "../lib/studio";
+
 import { Label } from "../ui/shared";
 import QuoteForm from "./quote-form";
 
-export const metadata = pageMetadata("/contact");
+export const generateMetadata = () => pageMetadata("/contact");
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
 export default async function ContactPage({ searchParams }: Props) {
+  const { marketingPlans, services, websites, work } = await getSite();
   const query = await searchParams;
   const categories = services.map((s) => ({
     name: s.name,
@@ -21,7 +24,7 @@ export default async function ContactPage({ searchParams }: Props) {
         : s.slug === "web-development"
           ? websites.map((p) => p.name + " package")
           : []),
-      ...work.filter((p) => p.service === s.slug).map((p) => p.name + " concept"),
+      ...work.filter((p) => p.service === s.slug).map(projectChoice),
     ],
   }));
   const service = categories.find((s) => s.slug === query.service);

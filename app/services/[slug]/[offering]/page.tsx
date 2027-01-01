@@ -1,20 +1,18 @@
+import { getSite } from "../../../lib/public-site";
 import { Structured } from "../../../ui/structured";
 import { pageMetadata } from "../../../lib/seo";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { Check } from "lucide-react";
-import { quote, serviceBySlug, services, work } from "../../../lib/studio";
+import { quote } from "../../../lib/studio";
 import { Label, Button, Intro, FAQ, Callout, TextLink } from "../../../ui/shared";
 import { ProjectCard } from "../../../ui/project";
 
 type Props = { params: Promise<{ slug: string; offering: string }> };
 
-export const generateStaticParams = () =>
-  services.flatMap((s) => s.offerings.map((o) => ({ slug: s.slug, offering: o.slug })));
-
 async function offeringFor({ params }: Props) {
   const { slug, offering } = await params;
-  const service = serviceBySlug(slug) ?? notFound();
+  const service = (await getSite()).services.find((s) => s.slug === slug) ?? notFound();
   const item = service.offerings.find((o) => o.slug === offering) ?? notFound();
   return { service, item };
 }
@@ -27,16 +25,18 @@ export async function generateMetadata(props: Props) {
 export default async function OfferingPage(props: Props) {
   const { service, item } = await offeringFor(props);
   const href = quote(service.slug, item.name);
+  const { work, marketingPlans, websites } = await getSite();
   const price =
     (
       {
-        "business-websites": "From ₹19,999",
-        "landing-pages": "From ₹9,999",
-        "e-commerce-websites": "From ₹39,999",
-        "social-media-management": "Plans from ₹5,999 / month",
+        "web-development/business-websites": "From ₹" + websites[1].price,
+        "web-development/landing-pages": "From ₹" + websites[0].price,
+        "web-development/e-commerce-websites": "From ₹" + websites[3].price,
+        "digital-marketing/social-media-management": "Plans from ₹" + marketingPlans[0].price + " / month",
       } as Record<string, string>
-    )[item.slug] ?? "Custom quote";
-  const project = work.find((p) => p.slug === item.project) ?? notFound();
+    )[service.slug + "/" + item.slug] ??
+    (["digital-marketing", "web-development"].includes(service.slug) ? "Custom quote" : service.price);
+  const project = work.find((p) => p.slug === item.project);
   return (
     <main className="studio">
       <Structured path={"/services/" + service.slug + "/" + item.slug} />
@@ -78,10 +78,12 @@ export default async function OfferingPage(props: Props) {
             </div>
             <p className="fine">We confirm pricing and dates after reviewing your brief.</p>
           </div>
-          <div>
-            <Label>Related concept</Label>
-            <ProjectCard project={project} />
-          </div>
+          {project && (
+            <div>
+              <Label>Related work</Label>
+              <ProjectCard project={project} />
+            </div>
+          )}
         </div>
       </section>
       <FAQ items={service.faq} />

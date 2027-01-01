@@ -1,17 +1,17 @@
+import { getSite } from "../../lib/public-site";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
-import { articles, readingTime } from "../../lib/articles";
+import { readingTime } from "../../lib/articles";
 import { pageMetadata } from "../../lib/seo";
 import { Structured } from "../../ui/structured";
 import { Label, TextLink } from "../../ui/shared";
 import { Cover, Guides } from "../guides";
 
 type Props = { params: Promise<{ slug: string }> };
-export const generateStaticParams = () => articles.map(({ slug }) => ({ slug }));
 async function articleFor({ params }: Props) {
   const { slug } = await params;
-  return articles.find((article) => article.slug === slug) ?? notFound();
+  return (await getSite()).articles.find((article) => article.slug === slug) ?? notFound();
 }
 export async function generateMetadata(props: Props) {
   return pageMetadata("/blog/" + (await articleFor(props)).slug);
@@ -68,9 +68,9 @@ export default async function Post(props: Props) {
               <p>{article.takeaway}</p>
               <TextLink
                 href={
-                  service === "web-development"
+                  slug === "website-cost-kerala"
                     ? "/pricing#web-development"
-                    : "/services/" + service + "/" + offering
+                    : "/services/" + service + (offering ? "/" + offering : "")
                 }
               >
                 {article.link}

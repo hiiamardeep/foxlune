@@ -436,7 +436,7 @@ export const websites = [
   { name: "E-Commerce Website", price: "39,999", timing: "4–8 weeks" },
 ];
 
-export const work = [
+export const work: Project[] = [
   {
     slug: "pepper-tide",
     name: "Pepper & Tide",
@@ -522,9 +522,21 @@ export const work = [
     details: ["Inventory connection", "Order status dashboard", "Low stock and fulfilment alerts"],
     measure: "Compare the time spent reconciling orders with the time spent resolving exceptions.",
   },
-] as const;
+];
 
-export type Project = (typeof work)[number];
+export type Project = {
+  slug: string;
+  name: string;
+  type: string;
+  service: string;
+  art: string;
+  task: string;
+  idea: string;
+  details: string[];
+  measure: string;
+  concept?: boolean;
+  visible?: boolean;
+};
 
 export const industries = [
   [
@@ -552,8 +564,4 @@ export function quote(service: string, detail?: string) {
   const query = new URLSearchParams({ service });
   if (detail) query.set("interest", detail);
   return "/contact?" + query;
-}
-
-export function serviceBySlug(slug: string) {
-  return services.find((service) => service.slug === slug);
 }

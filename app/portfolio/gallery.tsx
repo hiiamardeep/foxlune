@@ -1,10 +1,16 @@
 "use client";
 
 import { useState } from "react";
-import { services, work } from "../lib/studio";
+import type { Project } from "../lib/studio";
 import { ProjectCard } from "../ui/project";
 
-export default function Gallery() {
+export default function Gallery({
+  services,
+  work,
+}: {
+  services: { slug: string; name: string }[];
+  work: Project[];
+}) {
   const [active, setActive] = useState("all");
   const filtered = work.filter((p) => active === "all" || p.service === active);
   return (
@@ -17,6 +23,7 @@ export default function Gallery() {
         ))}
       </div>
       <div className="projects" aria-live="polite">
+        {!filtered.length && <p>There are no published projects in this category yet.</p>}
         {filtered.map((p) => (
           <ProjectCard key={p.slug} project={p} />
         ))}

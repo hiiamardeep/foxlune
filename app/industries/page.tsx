@@ -1,9 +1,11 @@
+import { getSite } from "../lib/public-site";
 import { Structured } from "../ui/structured";
 import { pageMetadata } from "../lib/seo";
 import { industries } from "../lib/studio";
 import { Label, Intro, Callout, TextLink } from "../ui/shared";
-export const metadata = pageMetadata("/industries");
-export default function IndustriesPage() {
+export const generateMetadata = () => pageMetadata("/industries");
+export default async function IndustriesPage() {
+  const { work } = await getSite();
   return (
     <main className="studio">
       <Structured path={"/industries"} />
@@ -22,8 +24,8 @@ export default function IndustriesPage() {
             <Label>0{i + 1}</Label>
             <h3>{name}</h3>
             <p>{body}</p>
-            {slug ? (
-              <TextLink href={"/portfolio/" + slug}>View concept</TextLink>
+            {work.some((p) => p.slug === slug) ? (
+              <TextLink href={"/portfolio/" + slug}>View project</TextLink>
             ) : (
               <TextLink href="/contact">Get a quote</TextLink>
             )}

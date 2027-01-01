@@ -1,13 +1,15 @@
+import { getSite } from "../lib/public-site";
+import { imagePath } from "../lib/catalogue";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
-import { articles, readingTime, type Article } from "../lib/articles";
+import { readingTime, type Article } from "../lib/articles";
 import { Label, TextLink } from "../ui/shared";
 
 export function Cover({ article, large = false }: { article: Article; large?: boolean }) {
   return (
     <Image
-      src={"/images/" + article.image + ".jpg"}
+      src={imagePath(article.image, "jpg")}
       width={1024}
       height={506}
       unoptimized
@@ -16,11 +18,12 @@ export function Cover({ article, large = false }: { article: Article; large?: bo
     />
   );
 }
-export function Cards({ exclude }: { exclude?: string }) {
+export async function Cards({ exclude, limit }: { exclude?: string; limit?: number }) {
   return (
     <div className={"guide-grid" + (exclude ? " pair-guides" : "")}>
-      {articles
+      {(await getSite()).articles
         .filter((article) => article.slug !== exclude)
+        .slice(0, limit)
         .map((article) => (
           <Link key={article.slug} className="guide-card" href={"/blog/" + article.slug}>
             <div>
@@ -39,7 +42,8 @@ export function Cards({ exclude }: { exclude?: string }) {
     </div>
   );
 }
-export function Guides({ exclude }: { exclude?: string }) {
+export async function Guides({ exclude }: { exclude?: string }) {
+  if (!(await getSite()).articles.some((a) => a.slug !== exclude)) return null;
   return (
     <section className="wrap section">
       <div className="section-heading">
@@ -51,11 +55,12 @@ export function Guides({ exclude }: { exclude?: string }) {
         </div>
         <TextLink href="/blog">All articles</TextLink>
       </div>
-      <Cards exclude={exclude} />
+      <Cards exclude={exclude} limit={exclude ? 2 : 3} />
     </section>
   );
 }
-export function RelatedGuide({ service }: { service: string }) {
+export async function RelatedGuide({ service }: { service: string }) {
+  const { articles } = await getSite();
   const article = articles.find((a) => a.service === service);
   return article ? (
     <aside className="wrap guide-related">

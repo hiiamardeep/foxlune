@@ -1,0 +1,143 @@
+.desk {--panel:white;--soft:#edf1f7;--tint:#fff6ef;--coral:#ad4309;--mint:#11725a;--blue:#365daa;--purple:#7351b7}
+.desk .workspace-main {min-width:0}
+.desk aside small {margin:26px 14px 12px}
+.desk aside nav button {padding:10px 14px}
+.desk .side-end {padding-top:10px}
+.desk aside nav {padding-bottom:18px}
+.desk .global-search {width:auto;border:1px solid var(--edge);padding:0 9px;color:var(--secondary);margin-right:6px}
+.global-search kbd {margin-left:12px;font:500 11px/1.5 'Inter Variable',sans-serif}
+.desk .finder,.cms-tools label {position:relative;min-width:0}
+.desk :is(.finder,.cms-tools label)>svg {position:absolute;top:12px;left:12px;color:var(--secondary)}
+.desk :is(.finder,.cms-tools) input {padding-left:38px}
+.desk .results {display:grid;grid-template-columns:minmax(0,1fr);font-size:14px}
+.results h3 {margin:24px 0 8px}
+.results button,.agenda .entry {display:flex;justify-content:space-between;gap:12px;align-items:center;text-align:left;border-bottom:1px solid var(--edge);padding:14px 0;overflow-wrap:anywhere}
+.results button:hover,.entry:hover,.cms-row button:first-child:hover {color:var(--coral)}
+.results button span,.results button small {display:block}
+.results button b {flex-shrink:0}
+.desk .results p {margin-top:14px}
+.desk .cms {padding:0 24px 14px;overflow-wrap:anywhere}
+.cms nav,.cms-tools,.cms-row,.line-head {display:flex;align-items:center;gap:10px}
+.cms nav {border-bottom:1px solid var(--edge);overflow:auto;gap:24px}
+.cms nav button {white-space:nowrap;flex-shrink:0;font-size:14px;color:var(--secondary);border-bottom:3px solid transparent;padding:18px 0 14px}
+.cms nav button[aria-pressed=true] {border-color:var(--accent);color:var(--text)}
+.cms-tools {padding:18px 0;flex-wrap:wrap}
+.cms-tools label {max-width:360px;flex:1 1 180px;margin-right:auto}
+.cms-row {border-top:1px solid var(--edge);padding:16px 0}
+.cms-row button:first-child {flex:1;min-width:0;text-align:left}
+.cms-row :is(strong,small) {display:block}
+.cms-row small {white-space:nowrap;text-overflow:ellipsis;overflow:hidden;margin-top:3px}
+.cms .no-items {padding:24px 0}
+.desk dialog:has(.cms-editor) {width:min(640px,100%);padding-bottom:0;scroll-padding:80px 0 100px}
+.cms-editor :is(.cms-group,details,.cms-picture) {min-width:0;display:grid;gap:14px;border-radius:12px;border:1px solid var(--edge);padding:16px}
+.cms-editor summary {cursor:pointer;font-weight:650}
+.cms-editor details .lead-form {margin-top:16px}
+.desk .cms-editor .cms-check {display:flex;align-items:center;gap:12px}
+.desk .cms-check input {min-height:auto;width:18px;height:18px;accent-color:#e75c18}
+.desk .cms-picture img {width:110px;height:72px;object-fit:cover;border-radius:8px;background:var(--navy)}
+.desk .cms-picture input::file-selector-button {color:var(--coral);font-weight:600;cursor:pointer;margin-right:8px}
+.cms-editor footer {position:sticky;bottom:-1px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px;border-top:1px solid var(--edge);background:var(--panel);margin:18px 0 0;padding:16px 0}
+.cms-editor footer p {width:100%}
+.desk input:read-only:not([type=file]) {color:var(--secondary);background:var(--paper)}
+.board {display:flex;gap:14px;overflow-x:auto;align-items:stretch;min-height:52dvh;padding-bottom:16px}
+.board section {flex:1 0 232px;min-width:0;border-radius:15px;padding:13px;background:var(--soft);border:1px solid var(--edge)}
+.board section.drop-target {border-color:var(--accent);background:var(--tint)}
+.desk .board h2 {font-size:16px;gap:8px;padding:6px 2px}
+.board h2 i {width:10px;height:10px;border-radius:50%}
+.board h2 span {margin-left:auto;font:600 12px/20px "Inter Variable",sans-serif;background:var(--panel);border-radius:7px;padding:0 7px}
+.board section>p {font-size:12px;padding:0 2px 6px}
+.board article,.empty-lane {margin-top:12px;padding:14px}
+.empty-lane {text-align:center;font-size:12px;color:var(--secondary);border-radius:12px;border:1px dashed currentColor}
+.desk .board article {border-radius:12px;cursor:grab}
+.board article[aria-busy=true] {opacity:.6}
+.board article button {display:block;text-align:left;width:100%;cursor:grab;overflow-wrap:anywhere}
+.board article button:active {cursor:grabbing}
+.board article button:hover strong {color:var(--coral)}
+.board article button>svg {float:right;color:var(--secondary);width:15px}
+.board article small {display:flex;align-items:center;gap:6px;margin-top:5px}
+.board article small svg {width:13px}
+.board b {display:block;margin-top:12px;font-size:13px}
+.desk .board select {margin-top:14px;border-color:var(--edge);font-size:12px;padding:6px 8px;min-height:32px}
+.schedule {display:grid;grid-template-columns:minmax(0,2.3fr) minmax(245px,1fr);gap:18px;align-items:start}
+.schedule section,.profitability {padding:22px}
+.line-head {margin-bottom:20px;gap:6px}
+.line-head h2 {margin-right:auto}
+.days {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.days>small {text-align:center;padding-bottom:6px}
+.days button {display:flex;flex-direction:column;gap:6px;height:96px;text-align:left;padding:4px;border-radius:8px;background:var(--paper);border:1px solid transparent;overflow:hidden}
+.days button span {display:grid;place-items:center;font-size:13px;width:24px;height:24px;border-radius:50%;flex-shrink:0}
+.days button.outside span {opacity:.45}
+.days button[aria-current] span {background:var(--accent);color:#241508}
+.days button:is([aria-pressed=true],:hover) {background:var(--tint);border-color:var(--accent)}
+.days button div {width:100%}
+.desk .days button small {font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.desk [data-event=Meeting] {color:var(--blue)}
+.desk [data-event=Deadline] {color:var(--coral)}
+.desk [data-event=Follow-up] {color:var(--purple)}
+.desk [data-event=Invoice] {color:var(--mint)}
+.agenda .entry {display:grid;gap:4px;width:100%}
+.agenda .crm-btn {width:100%}
+.agenda p,.agenda h3 {margin-top:18px}
+.cash h2 {margin-bottom:14px}
+.cash section>strong {font-size:clamp(21px,2vw,28px);letter-spacing:-.04em}
+.cash section>p,.profitability p {margin:5px 0 17px;font-size:13px}
+.cash .results {max-height:372px;overflow:auto}
+.revenue {display:flex;align-items:center;gap:14px;font-size:12px;min-height:30px}
+.revenue span {width:52px;white-space:nowrap;color:var(--secondary)}
+.revenue div {flex:1;background:var(--soft);border-radius:6px;overflow:hidden}
+.revenue i {display:block;height:12px;background:var(--accent);border-radius:6px}
+.revenue b {min-width:70px;text-align:right}
+.profit-table {overflow:auto}
+.profit-table table {width:100%;font-size:13px;text-align:right;white-space:nowrap}
+.profit-table :is(th,td) {padding:12px 10px;border-bottom:1px solid var(--edge)}
+.profit-table th:first-child {text-align:left;padding-left:0}
+.profit-table small {display:block}
+.desk .profitability button {display:flex;margin-top:12px;text-align:left;overflow-wrap:anywhere}
+
+html:has(.desk[data-theme=dark]) {background:#0d1524}
+.desk[data-theme=dark] {
+ color-scheme:dark;
+ --text:#eef3ff;--secondary:#adbbce;--edge:#314059;--paper:#0d1524;--panel:#172236;--soft:#212f46;--navy:#091121;--tint:#39291f;
+ --coral:#ffa873;--blue:#90baff;--purple:#c4aaff;--mint:#6addb8;
+ & :is(.toolbar,.block,.stats>div,.drawer-head,dialog,.bill-view) {background:var(--panel)}
+ & :is(input,select,textarea,.crm-btn:not(.primary),.col-labels,.follow-edit button,.access-box,.bill-item,.inbox-head h2 span,.bar-row div) {background:var(--soft);color:var(--text);border-color:var(--edge)}
+ & :is(.crm-btn:not(.primary),.square,.lead-row,.bill-row,.follow-edit button):hover {background:#2c3b52}
+ & :is(.square,.history p) {color:var(--text)}
+ & .crm-link {color:var(--coral)}
+ & .contact-actions a {color:var(--blue)}
+ & :is(.follow-edit button:has(svg),.save-line span,.settings strong) {color:var(--mint)}
+ & :is(.overdue,.overdue small) {color:#ff9f96}
+ & :is(.ping,.crm-notice) {background:#143931;color:var(--mint)}
+ & .crm-error {background:#452127;color:#ffb3a9}
+}
+@media(max-width:1170px){
+ .days button {height:70px}
+ .days button div {display:flex;gap:3px;justify-content:center}
+ .desk .days button small {font-size:0;height:6px;width:6px;background:currentColor;border-radius:50%}
+}
+@media(max-width:850px){
+ .schedule {grid-template-columns:minmax(0,1fr)}
+ .days button {align-items:center;height:57px}
+ .desk .global-search {border:0;margin:0;width:36px;padding:0}
+ .global-search :is(kbd,span) {display:none}
+}
+@media(max-width:680px){
+ .desk .toolbar {padding:0 10px;gap:5px}
+ .desk .toolbar-end {gap:0}
+ .desk .cms {padding:0 14px 8px}
+ .cms nav {flex-wrap:wrap;gap:2px 16px;padding:9px 0}
+ .cms nav button {padding:7px 0 5px;font-size:13px}
+ .cms-tools label {max-width:none;flex-basis:100%}
+ .cms-tools button {flex:1}
+ .schedule section,.profitability {padding:14px}
+ .line-head h2 {font-size:16px}
+ .line-head {gap:2px}
+ .desk .month .crm-btn {padding:0 8px;min-height:34px}
+ .desk .month .square {width:28px}
+}
+@media(max-width:410px){
+ .desk .toolbar .square {width:31px}
+ .desk .toolbar .avatar {display:none}
+ .days button {padding:4px 0}
+ .days {gap:2px}
+}

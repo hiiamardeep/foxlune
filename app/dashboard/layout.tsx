@@ -1,4 +1,5 @@
 import "../ui/workspace.css";
+import "./desk.css";
 import { redirect } from "next/navigation";
 import { isAdmin } from "../lib/admin";
 

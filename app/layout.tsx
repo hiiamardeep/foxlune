@@ -1,5 +1,5 @@
 import { Analytics } from "./ui/analytics";
-import { pages } from "./lib/seo";
+import { pagesFor } from "./lib/seo";
 import { origin } from "./lib/origin";
 import "./globals.css";
 import "@fontsource-variable/inter/index.css";
@@ -10,7 +10,7 @@ import Link from "next/link";
 import { ArrowUpRight, MapPin } from "lucide-react";
 import { Brand } from "./ui/brand";
 import { Header } from "./ui/header";
-import { services } from "./lib/studio";
+import { getSite } from "./lib/public-site";
 
 export const metadata = {
   metadataBase: new URL(origin),
@@ -20,7 +20,10 @@ export const metadata = {
     "Digital marketing, websites, Flutter apps and IT solutions for small businesses and startups. Based in Kozhikode, Kerala, India.",
 };
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  const site = await getSite();
+  const pages = pagesFor(site);
+  const { services } = site;
   const ga = process.env.GA_MEASUREMENT_ID?.trim();
   return (
     <html lang="en-IN">

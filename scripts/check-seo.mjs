@@ -94,10 +94,12 @@ console.log(
 );
 assert((await (await get("/portal")).text()).includes("noindex"));
 await get("/api/billing", 401);
+await get("/api/content", 401);
+await get("/api/meetings", 401);
 await get("/api/portal", 401);
 assert(paths.includes("/services/mobile-app-development/flutter-app-development"));
 const appForm = await (
   await get("/contact?service=mobile-app-development&interest=Flutter+App+Development")
 ).text();
 assert.match(appForm, /selected="">Flutter App Development/);
-console.log("OK private portal, billing endpoints and Flutter quote prefill");
+console.log("OK private portal, billing, CMS, meetings and Flutter quote prefill");

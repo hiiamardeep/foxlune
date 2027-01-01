@@ -21,6 +21,8 @@ model Enquiry {
   source           String   @default("website")
   followUpAt       DateTime?
   dealValue        Int?
+  deliveryCost     Int?
+  meetings         Meeting[]
   wonAt            DateTime?
   projectName      String?  @db.VarChar(160)
   projectStage     String?  @db.VarChar(32)
@@ -184,4 +186,30 @@ model BillingDocument {
   invoice     BillingDocument? @relation("Conversion")
 
   @@index([enquiryId, createdAt])
+}
+
+// The small studio publishes one consistent catalogue across all public routes.
+model SiteEdition {
+  id        String   @id
+  version   Int      @default(1)
+  content   Json
+  updatedAt DateTime @updatedAt
+}
+
+model SiteImage {
+  id        String   @id @default(uuid())
+  jpeg      Bytes
+  createdAt DateTime @default(now())
+}
+
+model Meeting {
+  id        String   @id @default(uuid())
+  title     String   @db.VarChar(160)
+  enquiryId String?
+  enquiry   Enquiry? @relation(fields: [enquiryId], references: [id], onDelete: SetNull)
+  startsAt  DateTime
+  minutes   Int
+  location  String   @db.VarChar(400)
+  updatedAt DateTime @updatedAt
+  @@index([startsAt])
 }

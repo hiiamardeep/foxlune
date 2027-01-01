@@ -1,3 +1,4 @@
+import { imagePath } from "../lib/catalogue";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, ChartNoAxesCombined, HeartPulse, Plus, ShoppingBag } from "lucide-react";
@@ -78,7 +79,7 @@ export function Artwork({ project }: { project: Project }) {
         </div>
       ) : (
         <>
-          <Image src={"/images/" + art + ".webp"} alt="" fill unoptimized />
+          <Image src={imagePath(art)} alt="" fill unoptimized />
           {art === "aara" && (
             <div className="campaign">
               aara<small>THE LINEN EDIT</small>
@@ -109,7 +110,7 @@ export function ProjectCard({ project }: { project: Project }) {
         <div>
           <h3>{project.name}</h3>
           <p>
-            {project.type} <span>·</span> Concept
+            {project.type} <span>·</span> {project.concept === false ? "Client work" : "Concept"}
           </p>
         </div>
         <span className="round">

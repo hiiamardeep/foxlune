@@ -53,7 +53,8 @@ export function socialImage(title: string, jpeg: string, topic?: string) {
             display: "flex",
             flexGrow: 1,
             alignItems: "center",
-            fontSize: title.length > 44 ? 60 : 68,
+            fontSize: title.length > 100 ? 38 : title.length > 65 ? 48 : title.length > 44 ? 60 : 68,
+            wordBreak: "break-word",
             lineHeight: 1.1,
             fontWeight: 700,
             width: 655,
@@ -62,7 +63,14 @@ export function socialImage(title: string, jpeg: string, topic?: string) {
         >
           {title}
         </div>
-        <div style={{ display: "flex", fontSize: 24, color: "#ff914e", letterSpacing: 4 }}>
+        <div
+          style={{
+            display: "flex",
+            fontSize: topic && topic.length > 30 ? 19 : 24,
+            color: "#ff914e",
+            letterSpacing: 3,
+          }}
+        >
           {(topic || "Kozhikode, Kerala").toUpperCase()}
         </div>
       </div>
